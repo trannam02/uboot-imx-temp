@@ -10,6 +10,7 @@
 /* Allow for arch specific config before we boot */
 static int __arch_auxiliary_core_up(u32 core_id, ulong boot_private_data)
 {
+	printf("This is just a stub - please define a platform specific arch_auxiliary_core_up()\n");
 	/* please define platform specific arch_auxiliary_core_up() */
 	return CMD_RET_FAILURE;
 }
@@ -20,6 +21,7 @@ int arch_auxiliary_core_up(u32 core_id, ulong boot_private_data)
 /* Allow for arch specific config before we boot */
 static int __arch_auxiliary_core_check_up(u32 core_id)
 {
+	printf("This is just a stub - please define a platform specific arch_auxiliary_core_check_up()\n");
 	/* please define platform specific arch_auxiliary_core_check_up() */
 	return 0;
 }
@@ -63,9 +65,12 @@ int do_bootaux(cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 	printf("## Starting auxiliary core at 0x%08lX ...\n", addr);
 
 	ret = arch_auxiliary_core_up(core, addr);
-	if (ret)
+	if (ret) {
+		printf("## Starting auxiliary core FAILED\n");
 		return CMD_RET_FAILURE;
+	}
 
+	printf("## Starting auxiliary core SUCCESS\n");
 	return CMD_RET_SUCCESS;
 }
 
