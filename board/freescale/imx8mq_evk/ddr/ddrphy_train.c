@@ -12,6 +12,7 @@
 #include "lpddr4_dvfs.h"
 
 extern void wait_ddrphy_training_complete(void);
+extern void start_M4(void);
 
 void sscgpll_bypass_enable(unsigned int reg_addr)
 {
@@ -86,6 +87,8 @@ void dwc_ddrphy_phyinit_userCustom_E_setDfiClk(int pstate)
 
 void lpddr4_800M_cfg_phy(void)
 {
+	start_M4();
+
 	printf("start to config phy: p0=3200mts, p1=667mts with 1D2D training\n");
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0x20110, 0x02); /* MapCAB0toDFI */
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0x20111, 0x03); /* MapCAB1toDFI */
@@ -271,7 +274,7 @@ void lpddr4_800M_cfg_phy(void)
 
 	/* Load the 1D IMEM image */
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0000, 0x0);
-	ddr_load_train_code(FW_1D_IMAGE);
+	M4_load_firmware(FW_1D_IMAGE);
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0000, 0x1);
 
 	/* Set the PHY input clocks for pstate 0 */
@@ -358,6 +361,7 @@ void lpddr4_800M_cfg_phy(void)
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0099, 0x0);
 
 	/* wait for train complete */
+	//printf("wait for 3200 1d training.\n");
 	wait_ddrphy_training_complete();
 
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0099, 0x1);
@@ -366,7 +370,7 @@ void lpddr4_800M_cfg_phy(void)
 
 	/* Load the 2D IMEM image */
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0000, 0x0);
-	ddr_load_train_code(FW_2D_IMAGE);
+	M4_load_firmware(FW_2D_IMAGE);
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0000, 0x1);
 
 	/* 3200 mts 2D training */
@@ -459,7 +463,7 @@ void lpddr4_800M_cfg_phy(void)
 	dwc_ddrphy_phyinit_userCustom_E_setDfiClk (1);
 
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0000, 0x0);
-	ddr_load_train_code(FW_1D_IMAGE);
+	M4_load_firmware(FW_1D_IMAGE);
 	dwc_ddrphy_apb_wr(IP2APB_DDRPHY_IPS_BASE_ADDR(0) + 4 * 0xd0000, 0x1);
 
 	printf("pstate=1: set dfi clk done done\n");
