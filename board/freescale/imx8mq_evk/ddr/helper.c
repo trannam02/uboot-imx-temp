@@ -415,7 +415,7 @@ void start_M4(void)
 			block_dev = mmc_get_blk_desc(mmc);
 			printf("Loading Cortex M4 firmware loader\n");
 			/* From 2k copy - blocks are 512 bytes each */
-			blk_dread(block_dev, 4, 16, buffer);
+			blk_dread(block_dev, 4, 64, buffer);
 			printf("Loading Cortex M4 exception vectors\n");
 			blk_dread(block_dev, 4, 1, vect_buffer);
 
