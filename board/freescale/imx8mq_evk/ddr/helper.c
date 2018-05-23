@@ -219,112 +219,7 @@ void init_aips(void)
 }
 
 #define SRC_M4RCR 0x3039000C
-#if 0
-#define FSL_SIP_SRC          0xC2000005
-#define FSL_SIP_SRC_M4_START 0x00
-#define FSL_SIP_SRC_M4_STARTED 0x01
-uint32_t boot_M4(void)
-{
-	struct mmc *mmc;
-	struct blk_desc *block_dev;
-	void *buffer = (void *)TCML_BASE;
-	//void *buffer = (void *)OCRAM_BASE;
-	uint32_t status, reg, *stack, *pc;
-	int err, count;
-	//static int up = 0;
 
-	//reg = readl(SRC_M4RCR);
-	//if(reg & 0x8)
-	//	return ST_READY;
-
-	printf("Setting up AIPS\n");
-	init_aips();
-	printf("Disable watchdog\n");
-	imx_set_wdog_powerdown(false);
-	printf("Enabling Cortex M4 clock\n");
-	clock_enable(CCGR_M4, 1);
-	clock_enable(CCGR_MEGAMIX, 1);
-	//printf("Disabling Cortex M4 clock\n");
-	//clock_enable(CCGR_M4, 0);
-
-	/* Set the stack and pc in M4 bootROM */
-	writel(0x40, M4_BOOTROM_BASE_ADDR);
-	for(count = 1; count < 16; count++)
-		writel(0, M4_BOOTROM_BASE_ADDR + 4*count);
-	
-	printf("Getting block device\n");
-	block_dev = mmc_get_blk_desc(mmc);
-	printf("Loading Cortex M4 firmware loader\n");
-	/* From 2k copy - blocks are 512 bytes each */
-	blk_dread(block_dev, 4, 8, buffer);
-
-	reg = readl(SRC_M4RCR);
-	//printf("waiting for reset M4 platform 0x%x\n", reg);
-	//while(reg & 0x2)
-	//	reg = readl(SRC_M4RCR);
-	//printf("disable M4 platform 0x%x\n", reg);
-	//writel((reg & 0xF) | 1, SRC_M4RCR);
-	//reg = readl(SRC_M4RCR);
-	printf("reset M4 platform 0x%x\n", reg);
-	writel((reg & 0xF) | 0x4, SRC_M4RCR);
-	// waiting for reset to clear
-	reg = readl(SRC_M4RCR);
-	printf("waiting for reset M4 platform 0x%x\n", reg);
-	while(reg & 0x4)
-		reg = readl(SRC_M4RCR);
-	//printf("hold M4 reset\n");
-	//writel((reg & 0xF) | 0x9, SRC_M4RCR);
-
-	printf("Getting block device\n");
-	block_dev = mmc_get_blk_desc(mmc);
-	printf("Loading Cortex M4 firmware loader\n");
-	/* From 2k copy - blocks are 512 bytes each */
-	blk_dread(block_dev, 4, 8, buffer);
-	//printf("Loading Cortex M4 firmware loader\n");
-	/* From 2k copy - blocks are 512 bytes each */
-	//blk_dread(block_dev, 12, 8, &buffer[8*512]);
-	/*
-	   printf("assert reset M4 core\n");
-	   reg = readl(SRC_M4RCR);
-	   writel((reg & ~0xF)| 0x1, SRC_M4RCR);
-	 */
-	printf("Starting Cortex M4 core\n");
-
-	stack = *(u32 *)buffer;
-	pc = *(u32 *)(buffer + 4);
-
-	/* Set the stack and pc to M4 bootROM */
-	writel(stack, M4_BOOTROM_BASE_ADDR);
-	writel(pc, M4_BOOTROM_BASE_ADDR + 4);
-
-	//printf("Enabling Cortex M4 clock\n");
-	//clock_enable(CCGR_M4, 1);
-
-	printf("reset M4 core\n");
-	reg = readl(SRC_M4RCR);
-	writel((reg & ~0xF)| 0xa, SRC_M4RCR);
-
-	status = readl(TCMU_ST_M4);
-
-	for(count = 0; count < 10000; count++)
-	{
-		status = readl(TCMU_ST_M4);
-		if( status == ST_READY )
-			break;
-	}
-
-	if(status == ST_READY) {
-		printf("Cortex M4 ready\n");
-	//	up = 1;
-	}
-	else
-	{
-		printf("Cortex M4 NOT ready\n");
-	}
-
-	return status;
-}
-#endif
 void M4_load_firmware( enum fw_type type )
 {
 #if !defined(USE_OLD_METHOD)
@@ -436,16 +331,16 @@ void start_M4(void)
 			writel((reg & ~0xF)| 0xa, SRC_M4RCR);
 			status = readl(TCMU_ST_M4);
 
-			for(count = 0; count < 10000; count++)
+			for(count = 0; count < 50000; count++)
 			{
 				status = readl(TCMU_ST_M4);
 				if( status == ST_READY )
 					break;
+                udelay( 10 );
 			}
 
 			if(status == ST_READY) {
 				printf("Cortex M4 ready\n");
-			//	up = 1;
 			}
 			else
 			{
@@ -483,45 +378,14 @@ void ddr_load_train_code(enum fw_type type)
 		}
 		else
 		{
-			/*
-			for( i=0; i<32; i++ )
-			{
-				reg = readl(SPBA1_BASE_ADDR + i * 4);
-				reg |= 0x7;
-				writel(reg, SPBA1_BASE_ADDR + i * 4);
-				reg = readl(SPBA2_BASE_ADDR + i * 4);
-				reg |= 0x7;
-				writel(reg, SPBA2_BASE_ADDR + i * 4);
-			}
-
-			printf("Uart clock: %d\n", imx_get_uartclk());
-
-			printf("Setting up AIPS\n");
-			init_aips();
-			printf("Disable watchdog\n");
-			imx_set_wdog_powerdown(false);
-			*/
 			printf("Disabling Cortex M4 clock\n");
 			clock_enable(CCGR_M4, 0);
-			/*
-			printf("Enabling megamix clock\n");
-			clock_enable(CCGR_MEGAMIX, 1);
-			*/
-
-			//reg = readl(SRC_M4RCR);
-			//printf("reset M4 platform 0x%x\n", reg);
-			//writel((reg & 0xF) | 0x4, SRC_M4RCR);
-			// waiting for reset to clear
-			//reg = readl(SRC_M4RCR);
-			//printf("waiting for reset M4 platform 0x%x\n", reg);
-			//while(reg & 0x4)
-			//	reg = readl(SRC_M4RCR);
 
 			printf("Getting block device\n");
 			block_dev = mmc_get_blk_desc(mmc);
 			printf("Loading Cortex M4 firmware loader\n");
 			/* From 2k copy - blocks are 512 bytes each */
-			blk_dread(block_dev, 4, 8, buffer);
+			blk_dread(block_dev, 4, 64, buffer);
 			printf("Loading Cortex M4 exception vectors\n");
 			blk_dread(block_dev, 4, 1, vect_buffer);
 
@@ -542,16 +406,16 @@ void ddr_load_train_code(enum fw_type type)
 			writel((reg & ~0xF)| 0xa, SRC_M4RCR);
 			status = readl(TCMU_ST_M4);
 
-			for(count = 0; count < 10000; count++)
+			for(count = 0; count < 50000; count++)
 			{
 				status = readl(TCMU_ST_M4);
 				if( status == ST_READY )
 					break;
+                udelay( 10 );
 			}
 
 			if(status == ST_READY) {
 				printf("Cortex M4 ready\n");
-			//	up = 1;
 			}
 			else
 			{
