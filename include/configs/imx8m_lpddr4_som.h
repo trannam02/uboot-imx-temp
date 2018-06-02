@@ -175,14 +175,14 @@
 	"netargs=setenv bootargs ${bootargs} " \
                 "root=/dev/nfs nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
 	"mmcargs=setenv bootargs ${bootargs} root=${mmcroot}\0 " \
-	"loadbootscript=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0" \
+	"loadbootscript=ext2load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${script};\0" \
 	"bootscript=echo Running bootscript from mmc ...; " \
 		"source\0" \
-	"loadimage=fatload mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
-	"loadfdt=fatload mmc ${mmcdev}:${mmcpart} ${fdt_addr} ${fdt_file}\0" \
+	"loadimage=ext2load mmc ${mmcdev}:${mmcpart} ${loadaddr} ${image}\0" \
+	"loadfdt=ext2load mmc ${mmcdev}:${mmcpart} ${fdt_addr} ${fdt_file}\0" \
 	"rtos_file=imx8mq_m4_TCM_rpmsg_lite_str_echo_rtos.bin\0"       \
 	"rtos_bootaddr=0x7e0000\0"				       \
-	"rtosmmcboot=fatload mmc ${mmcdev}:${mmcpart} ${rtos_bootaddr} "  \
+	"rtosmmcboot=ext2load mmc ${mmcdev}:${mmcpart} ${rtos_bootaddr} "  \
 		"${rtos_file} && bootaux ${rtos_bootaddr}\0"	       \
 	"rtosnetboot=tftp ${rtos_bootaddr} ${rtos_file} && "\
 		"bootaux ${rtos_bootaddr}\0"\
