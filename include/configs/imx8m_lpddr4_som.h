@@ -153,7 +153,7 @@
 	CONFIG_MFG_ENV_SETTINGS \
 	"script=boot.scr\0" \
 	"image=Image\0" \
-	"fdt_file=Image-imx8m-som.dtb\0" \
+	"fdt_file=/dtbs/librem5-evk.dtb\0" \
 	"ethaddr=3C:FB:96:77:88:A0\0" \
 	"ip_dyn=no\0" \
 	"ipaddr=172.17.33.41\0" \
@@ -171,7 +171,7 @@
 	"video=HDMI-A-1:1920x1080-32@60\0" \
 	"args_quiet=setenv bootargs ${args_common} quiet=quiet\0" \
 	"args_verbose=setenv bootargs ${args_common} ignore_loglevel\0" \
-	"args=run args_quiet\0" \
+	"args=run args_verbose\0" \
 	"netargs=setenv bootargs ${bootargs} " \
                 "root=/dev/nfs nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
 	"mmcargs=setenv bootargs ${bootargs} root=${mmcroot}\0 " \
@@ -188,6 +188,11 @@
 		"bootaux ${rtos_bootaddr}\0"\
 	"rtosboot=run rtosmmcboot\0" \
 	"mmcboot=echo Booting from mmc ...; " \
+		"mmc dev ${mmcdev}; if mmc rescan; then "	\
+		    "run args mmcargs addip loadfdt && run loadimage && " \
+		    "booti ${loadaddr} - ${fdt_addr};" \
+		"fi\0" \
+	"mmcbootscr=echo Booting from mmc ...; " \
 		"mmc dev ${mmcdev}; if mmc rescan; then "	\
 		"if run loadbootscript; then "			\
 			"run bootscript; "		       \
@@ -210,7 +215,7 @@
 		"${get_cmd} ${loadaddr} ${image} && " \
 		"${get_cmd} ${fdt_addr} ${fdt_file} && " \
 		"run addip && booti ${loadaddr} - ${fdt_addr};\0"
-#define CONFIG_BOOTCOMMAND "run mmcboot"
+#define CONFIG_BOOTCOMMAND "run mmcbootscr"
 #endif
 
 /* Link Definitions */
