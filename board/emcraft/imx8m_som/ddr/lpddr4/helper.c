@@ -281,6 +281,7 @@ void start_M4(void)
 	void *buffer = (void *)OCRAM_BASE;
 	uint32_t status, reg, stack, pc;
 	int err, count;
+	int boot_device;
 #if 0
 	/* use this wait to stop the code for the OpenOCD debugger */
 	volatile int i = 0;
@@ -295,7 +296,9 @@ void start_M4(void)
 
 	printf("Finding MMC device\n");
 
-	if(0 == (err = spl_mmc_find_device(&mmc, BOOT_DEVICE_MMC2)))
+	boot_device = spl_boot_device();
+
+	if(0 == (err = spl_mmc_find_device(&mmc, boot_device)))
 	{
 
 		err = mmc_init(mmc);
@@ -364,13 +367,14 @@ void ddr_load_train_code(enum fw_type type)
 	void *buffer = (void *)OCRAM_BASE;
 	uint32_t status, reg, stack, pc;
 	int err, count;
-	//volatile int i = 0;
+	int boot_device;
 
-//#define USE_OLD_METHOD
 #if !defined(USE_OLD_METHOD)
 	printf("Finding MMC device\n");
 
-	if(0 == (err = spl_mmc_find_device(&mmc, BOOT_DEVICE_MMC2)))
+	boot_device = spl_boot_device();
+
+	if(0 == (err = spl_mmc_find_device(&mmc, boot_device)))
 	{
 
 		err = mmc_init(mmc);
