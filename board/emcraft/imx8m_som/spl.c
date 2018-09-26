@@ -42,9 +42,9 @@ void spl_dram_init(void)
         udelay(100000);
         if(0)
         {
-            volatile uint32_t  *addrA = 0x40000000;
+            volatile uint32_t  *addrA = (uint32_t *)0x40000000;
 
-            volatile uint32_t  *addrB = 0x50000000;
+            volatile uint32_t  *addrB = (uint32_t *)0x50000000;
 
             volatile uint32_t  *addr;
 
