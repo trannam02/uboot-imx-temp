@@ -192,6 +192,22 @@ static iomux_v3_cfg_t const pwr_en_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO08__GPIO1_IO8 | MUX_PAD_CTRL(PAD_CTL_DSE6 | PAD_CTL_FSEL1),
 };
 
+/*
+ * set some safe defaults for the battery charger 
+ */
+int init_charger_bq25896(void)
+{
+	u8 val;
+
+	/* limit the charge current to 1.6A */
+	i2c_reg_write(0x68, 0x12, 0x20);
+
+	/* set the max voltage to 4.912V */
+	val = i2c_reg_read(0x68, 0x6);
+	val = (val & 0xFC) | 0x16 << 2;
+	i2c_reg_write(0x68, 0x6, val);
+}
+
 #define I2C_PMIC	0
 int power_init_board(void)
 {
@@ -318,6 +334,8 @@ void board_init_f(ulong dummy)
 
 	/* Adjust pmic voltage VDD_DRAM to 1.0V for DRAM RUN >= 2400MHZ */
 	setup_i2c(0, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info1);
+
+	init_charger_bq25896();
 
 	power_init_board();
 
