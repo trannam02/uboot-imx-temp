@@ -247,7 +247,7 @@
 
 #define CONFIG_SYS_SDRAM_BASE           0x40000000
 #define PHYS_SDRAM                      0x40000000
-#define PHYS_SDRAM_SIZE			0x40000000 /* 1GB LPDDR4 one Rank */
+#define PHYS_SDRAM_SIZE                 0xC0000000 /* 3GB LPDDR4 */
 #define CONFIG_NR_DRAM_BANKS		1
 
 #define CONFIG_BAUDRATE			115200
