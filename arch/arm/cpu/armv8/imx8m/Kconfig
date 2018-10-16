@@ -54,6 +54,42 @@ config TARGET_IMX8MM_EVK
 
 endchoice
 
+choice
+	prompt  "EmCraft i.MX8M board select"
+	optional
+
+config TARGET_EMCRAFT_IMX8M_SOM
+	bool "emcraft_imx8m_som"
+	select IMX8M
+	select IMX8MQ
+	select SUPPORT_SPL
+
+config TARGET_EMCRAFT_IMX8M_LPDDR4_SOM
+	bool "emcraft_imx8m_lpddr4_som"
+	select IMX8M
+	select IMX8MQ
+	select SUPPORT_SPL
+
+config TARGET_EMCRAFT_IMX8M_LPDDR4_2GB_SOM
+	bool "emcraft_imx8m_lpddr4_2gb_som"
+	select IMX8M
+	select IMX8MQ
+	select SUPPORT_SPL
+
+config TARGET_EMCRAFT_IMX8M_LPDDR4_3GB_SOM
+	bool "emcraft_imx8m_lpddr4_3gb_som"
+	select IMX8M
+	select IMX8MQ
+	select SUPPORT_SPL
+
+config TARGET_EMCRAFT_IMX8M_LPDDR4_800MHZ_2GB_SOM
+	bool "emcraft_imx8m_lpddr4_800mhz_2gb_som"
+	select IMX8M
+	select IMX8MQ
+	select SUPPORT_SPL
+
+endchoice
+
 config SYS_SOC
 	default "imx8m"
 
@@ -62,5 +98,6 @@ source "board/freescale/imx8mq_evk/Kconfig"
 source "board/freescale/imx8mq_arm2/Kconfig"
 source "board/freescale/imx8mm_evk/Kconfig"
 source "board/freescale/imx8mm_val/Kconfig"
+source "board/emcraft/imx8m_som/Kconfig"
 
 endif

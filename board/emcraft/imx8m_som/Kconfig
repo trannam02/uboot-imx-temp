@@ -1,0 +1,8 @@
+config SYS_BOARD
+	default "imx8m_som"
+
+config SYS_VENDOR
+	default "emcraft"
+
+config SYS_CONFIG_NAME
+	default "imx8m_som"
