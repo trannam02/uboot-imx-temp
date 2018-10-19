@@ -490,21 +490,6 @@ void board_init_f(ulong dummy)
 	/* DDR initialization */
 	spl_dram_init();
 
-#ifdef CONFIG_SYS_SPL_MALLOC_START
-	printf( "Initializing malloc region\n" );
-
-	mem_malloc_init(CONFIG_SYS_SPL_MALLOC_START,
-		                        CONFIG_SYS_SPL_MALLOC_SIZE);
-        gd->flags |= GD_FLG_FULL_MALLOC_INIT;
-#endif
-	printf( "Initializing USB\n" );
-
-	/* malloc region must be initialized before this */
-	if(board_usb_init(0, USB_INIT_DEVICE))
-		printf( "board_usb_init - failed\n" );
-	else
-		printf( "board_usb_init - passed\n" );
-
 	printf( "Board init\n" );
 
 	board_init_r(NULL, 0);

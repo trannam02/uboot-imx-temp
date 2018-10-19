@@ -287,7 +287,7 @@ void board_init_r(gd_t *dummy1, ulong dummy2)
 
 	debug(">>spl:board_init_r()\n");
 
-#if defined(CONFIG_SYS_SPL_MALLOC_START) && !defined(CONFIG_SPL_USB_SDP_SUPPORT)
+#if defined(CONFIG_SYS_SPL_MALLOC_START)
 	/* for SDP in the SPL malloc need to be initialized before this */
 	mem_malloc_init(CONFIG_SYS_SPL_MALLOC_START,
 			CONFIG_SYS_SPL_MALLOC_SIZE);
