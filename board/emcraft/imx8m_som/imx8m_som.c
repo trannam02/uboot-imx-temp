@@ -145,7 +145,6 @@ int board_phy_config(struct phy_device *phydev)
 #endif
 
 #ifdef CONFIG_USB_DWC3
-#if 0
 #define USB_PHY_CTRL0			0xF0040
 #define USB_PHY_CTRL0_REF_SSP_EN	BIT(2)
 
@@ -190,7 +189,6 @@ static void dwc3_nxp_usb_phy_init(struct dwc3_device *dwc3)
 	writel(RegData, dwc3->base + USB_PHY_CTRL1);
 }
 #endif
-#endif
 
 int usb_gadget_handle_interrupts(void)
 {
@@ -198,7 +196,6 @@ int usb_gadget_handle_interrupts(void)
 	return 0;
 }
 
-#if 0
 #ifdef CONFIG_USB_TCPC
 struct tcpc_port port;
 struct tcpc_port_config port_config = {
@@ -279,7 +276,6 @@ int board_usb_cleanup(int index, enum usb_init_type init)
 
 	return ret;
 }
-#endif
 #endif
 
 
