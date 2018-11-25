@@ -288,12 +288,12 @@ int power_init_board(void)
 	gpio_request(IMU_INT, "imu_int");
 	gpio_direction_input(IMU_INT);
 
-	gpio_request(PWR_EN, "pwr_en");
-	gpio_direction_output(PWR_EN, 1);
-
 	/* disable the haptic motor */
 	gpio_request(HAPTIC_nEN, "haptic_en");
 	gpio_direction_output(HAPTIC_nEN, 1);
+
+	gpio_request(PWR_EN, "pwr_en");
+	gpio_direction_output(PWR_EN, 1);
 
 	udelay(500);
 
