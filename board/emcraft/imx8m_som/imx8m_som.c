@@ -23,7 +23,6 @@
 #include <asm/arch/clock.h>
 #include <spl.h>
 #include <power/pmic.h>
-#include "../common/pfuze.h"
 #include <usb.h>
 #include <dwc3-uboot.h>
 #include <linux/usb/ch9.h>
