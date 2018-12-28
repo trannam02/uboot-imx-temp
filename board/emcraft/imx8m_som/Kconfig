@@ -6,3 +6,6 @@ config SYS_VENDOR
 
 config SYS_CONFIG_NAME
 	default "imx8m_som"
+
+config M4_LOAD_DDR_TRAINING
+	bool "Use the M4 to load the DDR training firmware"
