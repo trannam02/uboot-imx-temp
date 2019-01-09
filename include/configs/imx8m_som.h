@@ -177,7 +177,7 @@
 	"video=HDMI-A-1:1920x1080-32@60\0" \
 	"args_quiet=setenv bootargs ${args_common} quiet=quiet\0" \
 	"args_verbose=setenv bootargs ${args_common} ignore_loglevel\0" \
-	"args=run args_quiet\0" \
+	"args=run args_verbose\0" \
 	"netargs=setenv bootargs ${bootargs} " \
                 "root=/dev/nfs nfsroot=${serverip}:${nfsroot},v3,tcp\0" \
 	"mmcargs=setenv bootargs ${bootargs} root=${mmcroot}\0 " \
