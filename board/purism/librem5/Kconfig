@@ -1,0 +1,15 @@
+if TARGET_PURISM_LIBREM5_DEVKIT
+
+config SYS_BOARD
+	default "librem5"
+
+config SYS_VENDOR
+	default "purism"
+
+config SYS_CONFIG_NAME
+	default "librem5"
+
+config M4_LOAD_DDR_TRAINING
+	bool "Use the M4 to load the DDR training firmware"
+
+endif

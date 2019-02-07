@@ -90,6 +90,12 @@ config TARGET_EMCRAFT_IMX8M_LPDDR4_800MHZ_2GB_SOM
 
 endchoice
 
+config TARGET_PURISM_LIBREM5_DEVKIT
+	bool "Purism Librem5 devkit"
+	select IMX8M
+	select IMX8MQ
+	select SUPPORT_SPL
+
 config SYS_SOC
 	default "imx8m"
 
@@ -99,5 +105,6 @@ source "board/freescale/imx8mq_arm2/Kconfig"
 source "board/freescale/imx8mm_evk/Kconfig"
 source "board/freescale/imx8mm_val/Kconfig"
 source "board/emcraft/imx8m_som/Kconfig"
+source "board/purism/librem5/Kconfig"
 
 endif
