@@ -209,6 +209,9 @@ void init_charger_bq25896(void)
 	/* limit the charge current to 1.6A */
 	i2c_reg_write(0x68, 0x12, 0x20);
 
+	/* limit the VINDPM to 3.9V  */
+	i2c_reg_write(0x6b, 0x0d, 0x8d);
+
 	/* set the max voltage to 4.912V */
 	val = i2c_reg_read(0x68, 0x6);
 	val = (val & 0xFC) | 0x16 << 2;
