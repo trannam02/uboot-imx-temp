@@ -12,4 +12,25 @@ config SYS_CONFIG_NAME
 config M4_LOAD_DDR_TRAINING
 	bool "Use the M4 to load the DDR training firmware"
 
+config LOAD_ENV_FROM_MMC_BOOT_PARTITION
+	bool "Load the environment from the MMC partition U-boot started from"
+	default N
+	help
+		Load/save the U-boot environment from/to the partition the eMMC
+		is set to boot from.
+
+		The boot partition selection is a persistent value set in the
+		eMMC EXTCSD register using the "mmc partconf" U-boot command.
+
+		When this option is enabled, U-boot will determine the MMC
+		partition to use depending on the value stored in the
+		PARTITION_CONFIG byte of the EXTCSD register.
+		When disabled, U-boot will use the partition specified in the
+		CONFIG_SYS_MMC_ENV_PART define in the board config.
+
+		For this option to have any effect, your board config file must
+		define CONFIG_ENV_IS_IN_MMC, and set appropriate values to
+		CONFIG_SYS_MMC_ENV_DEV and CONFIG_SYS_MMC_ENV_PART.
+
+
 endif
