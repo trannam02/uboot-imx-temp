@@ -1,3 +1,9 @@
+if TARGET_EMCRAFT_IMX8M_SOM || \
+   TARGET_EMCRAFT_IMX8M_LPDDR4_SOM || \
+   TARGET_EMCRAFT_IMX8M_LPDDR4_2GB_SOM || \
+   TARGET_EMCRAFT_IMX8M_LPDDR4_3GB_SOM || \
+   TARGET_EMCRAFT_IMX8M_LPDDR4_800MHZ_2GB_SOM
+
 config SYS_BOARD
 	default "imx8m_som"
 
@@ -9,3 +15,5 @@ config SYS_CONFIG_NAME
 
 config M4_LOAD_DDR_TRAINING
 	bool "Use the M4 to load the DDR training firmware"
+
+endif
