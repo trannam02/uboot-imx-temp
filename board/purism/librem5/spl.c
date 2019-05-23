@@ -294,6 +294,8 @@ out:
 }
 #endif
 
+extern int board_ecspi_init(void);
+
 void spl_board_init(void)
 {
 #ifndef CONFIG_SPL_USB_SDP_SUPPORT
@@ -410,6 +412,10 @@ void board_init_f(ulong dummy)
 	init_charger_bq25896();
 
 	power_init_board();
+
+	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
+	printf( "Initializing ECSPI bus\n" );
+	board_ecspi_init();
 
 	printf( "Initializing DDR\n" );
 
