@@ -191,10 +191,12 @@ int board_mmc_init(bd_t *bis)
 #define PWR_EN IMX_GPIO_NR(1, 8)
 #define HAPTIC_nEN IMX_GPIO_NR(5, 4)
 #define IMU_INT IMX_GPIO_NR(3, 19)
+#define TS_INT IMX_GPIO_NR(3, 0)
 static iomux_v3_cfg_t const pwr_en_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO08__GPIO1_IO8 | MUX_PAD_CTRL(PAD_CTL_DSE6 | PAD_CTL_FSEL0),
 	IMX8MQ_PAD_SPDIF_RX__GPIO5_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6 | PAD_CTL_FSEL1),
 	IMX8MQ_PAD_SAI5_RXFS__GPIO3_IO19 | MUX_PAD_CTRL(PAD_CTL_FSEL5),
+	IMX8MQ_PAD_NAND_ALE__GPIO3_IO0 | MUX_PAD_CTRL(PAD_CTL_FSEL5),
 };
 
 /*
@@ -278,6 +280,10 @@ int power_init_board(void)
 	/* set IMU_INT as input */
 	gpio_request(IMU_INT, "imu_int");
 	gpio_direction_input(IMU_INT);
+
+	/* set TS_INT as input */
+	gpio_request(TS_INT, "ts_int");
+	gpio_direction_output(TS_INT, 0);
 
 	/* disable the haptic motor */
 	gpio_request(HAPTIC_nEN, "haptic_en");
