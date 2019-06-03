@@ -40,6 +40,7 @@
 		gpio2 = &gpio3;
 		gpio3 = &gpio4;
 		gpio4 = &gpio5;
+		spi1 = &ecspi1;
 		i2c0 = &i2c1;
 		i2c1 = &i2c2;
 		i2c2 = &i2c3;
@@ -444,6 +445,20 @@
 		compatible = "fsl,imx8mq-spdif";
 		reg = <0x0 0x30810000 0x0 0x10000>;
 		interrupts = <GIC_SPI 6 IRQ_TYPE_LEVEL_HIGH>;
+		status = "disabled";
+	};
+
+	ecspi1: spi@30820000 {
+		compatible = "fsl,imx8mq-ecspi", "fsl,imx51-ecspi";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		reg = <0x0 0x30820000 0x0 0x10000>;
+		interrupts = <GIC_SPI 31 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clk IMX8MQ_CLK_ECSPI1_ROOT>,
+		       <&clk IMX8MQ_CLK_ECSPI1_ROOT>;
+		clock-names = "ipg", "per";
+		dmas = <&sdma1 0 7 1>, <&sdma1 1 7 2>;
+		dma-names = "rx", "tx";
 		status = "disabled";
 	};
 
