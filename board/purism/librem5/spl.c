@@ -331,7 +331,7 @@ int board_fit_config_name_match(const char *name)
 struct tcpc_port port;
 struct tcpc_port_config port_config = {
 	.i2c_bus = 0,
-	.addr = 0x50,
+	.addr = 0x52,
 	.port_type = TYPEC_PORT_UFP,
 	.max_snk_mv = 20000,
 	.max_snk_ma = 3000,
