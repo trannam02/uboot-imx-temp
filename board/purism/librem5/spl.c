@@ -415,12 +415,11 @@ void board_init_f(ulong dummy)
 
 	printf( "Initializing Charger\n" );
 
-	/* Adjust pmic voltage VDD_DRAM to 1.0V for DRAM RUN >= 2400MHZ */
 	setup_i2c(0, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info1);
 
-	init_charger_bq25896();
-
 	power_init_board();
+
+	init_charger_bq25896();
 
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
 	printf( "Initializing ECSPI bus\n" );
