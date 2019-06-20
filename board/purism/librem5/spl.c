@@ -25,6 +25,8 @@
 #include <nand.h>
 #include <dwc3-uboot.h>
 #include <usb.h>
+#include <g_dnl.h>
+#include <sdp.h>
 
 #include "ddr/lpddr4_3gb/ddr.h"
 
@@ -305,14 +307,45 @@ out:
 
 extern int board_ecspi_init(void);
 
+#define KEY_VOL_UP IMX_GPIO_NR(4, 21)
+#define KEY_VOL_DOWN IMX_GPIO_NR(4, 22)
+
+#define VOL_PAD_CTRL (PAD_CTL_HYS | PAD_CTL_PUE | PAD_CTL_FSEL5)
+	
+static iomux_v3_cfg_t const vol_pads[] = {
+	IMX8MQ_PAD_SAI2_RXFS__GPIO4_IO21 | VOL_PAD_CTRL,
+	IMX8MQ_PAD_SAI2_RXC__GPIO4_IO22 | VOL_PAD_CTRL,
+};
+
 void spl_board_init(void)
 {
-#ifndef CONFIG_SPL_USB_SDP_SUPPORT
+	int ret, index = 0;
+
+	imx_iomux_v3_setup_multiple_pads(vol_pads, ARRAY_SIZE(vol_pads));
+
+	udelay(100);
+
+	gpio_request(KEY_VOL_DOWN, "key_vol_down");
+	gpio_direction_input(KEY_VOL_DOWN);
+
+	puts("Checking keys\n");
+
+	if (gpio_get_value(KEY_VOL_DOWN) == 0) {
+		puts("Vol down pressed\n");
+#ifdef CONFIG_SPL_USB_SDP_SUPPORT 
+		spl_sdp_load_image( NULL, NULL );
+#else
+		setenv("bootcmd", "fastboot 0");
+#endif
+	}
+
+#ifndef CONFIG_SPL_USB_SDP_SUPPORT 
 	/* Serial download mode */
 	if (is_usb_boot()) {
 		puts("Back to ROM, SDP\n");
 		restore_boot_params();
 	}
+
 #endif
 	puts("Normal Boot\n");
 }
