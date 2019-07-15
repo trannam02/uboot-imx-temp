@@ -358,9 +358,22 @@ int board_late_init(void)
 
 #ifdef CONFIG_FSL_FASTBOOT
 #ifdef CONFIG_ANDROID_RECOVERY
+#define KEY_VOL_DOWN IMX_GPIO_NR(4, 22)
+
 int is_recovery_key_pressing(void)
 {
-	return 0; /*TODO*/
+	/* pinmux should be set in the SPL */
+	gpio_request(KEY_VOL_DOWN, "key_vol_down");
+	gpio_direction_input(KEY_VOL_DOWN);
+
+	if (gpio_get_value(KEY_VOL_DOWN) == 0) {
+		puts("Vol down pressed\n");
+		printf("Will enter fastboot mode!\n");
+		run_command("fastboot 0", 0);
+		return 1;
+	}
+
+	return 0;
 }
 #endif /*CONFIG_ANDROID_RECOVERY*/
 #endif /*CONFIG_FSL_FASTBOOT*/
