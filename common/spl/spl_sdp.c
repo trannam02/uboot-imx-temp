@@ -13,14 +13,14 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-static int spl_sdp_load_image(struct spl_image_info *spl_image,
+int spl_sdp_load_image(struct spl_image_info *spl_image,
 			      struct spl_boot_device *bootdev)
 {
 	int ret;
 	const int controller_index = 0;
 
 	printf( "board_usb_init\n" );
-	board_usb_init(0, USB_INIT_DEVICE);
+	board_usb_init(controller_index, USB_INIT_DEVICE);
 
 	g_dnl_clear_detach();
 	g_dnl_register("usb_dnl_sdp");
