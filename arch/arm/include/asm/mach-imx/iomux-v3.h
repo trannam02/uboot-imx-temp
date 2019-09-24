@@ -101,6 +101,8 @@ typedef u64 iomux_v3_cfg_t;
 #define PAD_CTL_FSEL1		(0x1 << 3)
 #define PAD_CTL_FSEL2		(0x2 << 3)
 #define PAD_CTL_FSEL3		(0x3 << 3)
+#define PAD_CTL_FSEL4		(0x4 << 3)
+#define PAD_CTL_FSEL5		(0x5 << 3)
 
 #define PAD_CTL_ODE		(0x1 << 5)
 #define PAD_CTL_PUE		(0x1 << 6)
