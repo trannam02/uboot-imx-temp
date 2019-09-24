@@ -1,0 +1,14 @@
+if TARGET_LIBREM5_DEVKIT
+
+config SYS_BOARD
+	default "librem5_devkit"
+
+config SYS_VENDOR
+	default "purism"
+
+config SYS_CONFIG_NAME
+	default "librem5_devkit"
+
+source "board/freescale/common/Kconfig"
+
+endif
