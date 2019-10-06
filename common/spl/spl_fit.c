@@ -526,7 +526,9 @@ int spl_load_simple_fit(struct spl_image_info *spl_image,
 			os_type = IH_OS_U_BOOT;
 #endif
 
-		if (os_type == IH_OS_U_BOOT) {
+		/* appending the fdt to the atf image causes the boot to fail */
+		if (os_type == IH_OS_U_BOOT &&
+			strncmp( "atf", fit_get_name(fit, node,	NULL), 3)) {
 			spl_fit_append_fdt(&image_info, info, sector,
 					   fit, images, base_offset);
 			spl_image->fdt_addr = image_info.fdt_addr;
