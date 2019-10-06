@@ -158,8 +158,10 @@ int _log(enum log_category_t cat, enum log_level_t level, const char *file,
  */
 #define debug_cond(cond, fmt, args...)			\
 	do {						\
-		if (cond)				\
+		if (cond) {				\
+			printf( "%s: ", __func__);	\
 			printf(pr_fmt(fmt), ##args);	\
+		}					\
 	} while (0)
 
 #endif /* _DEBUG */
