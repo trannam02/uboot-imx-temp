@@ -12,7 +12,7 @@
 
 / {
 	model = "Librem 5 DevKit i.MX8M SOM LPDDR4-1600";
-	compatible = "emcraft,imx8m-som", "fsl,imx8mq";
+	compatible = "librem5-devkit", "fsl,imx8mq";
 
 	chosen {
 		bootargs = "console=ttymxc0,115200 earlycon=ec_imx6q,0x30860000,115200";
