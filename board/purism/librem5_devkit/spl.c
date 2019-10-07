@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
  * Copyright 2018 NXP
+ * Copyright 2019 Purism
  *
  * SPDX-License-Identifier:	GPL-2.0+
  */
@@ -21,6 +22,7 @@
 #include <power/pmic.h>
 #include <power/bd71837.h>
 #include <spl.h>
+#include <usb.h>
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -67,7 +69,7 @@ int board_mmc_getcd(struct mmc *mmc)
 		break;
 	}
 
-	return 1;
+	return ret;
 }
 
 #define USDHC_PAD_CTRL	(PAD_CTL_DSE6 | PAD_CTL_HYS | PAD_CTL_PUE | \
