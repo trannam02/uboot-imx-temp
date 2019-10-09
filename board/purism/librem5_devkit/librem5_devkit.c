@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0+
 /*
  * Copyright 2018 NXP
+ * Copyright 2019 Purism
  */
 
 #include <common.h>
@@ -22,7 +23,6 @@
 #include <asm/arch/video_common.h>
 #include <spl.h>
 #include <power/pmic.h>
-#include <power/pfuze100_pmic.h>
 #include "../common/tcpc.h"
 #include <usb.h>
 #include <dwc3-uboot.h>

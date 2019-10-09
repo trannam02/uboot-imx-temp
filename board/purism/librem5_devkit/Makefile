@@ -1,5 +1,6 @@
 #
 # Copyright 2017 NXP
+# Copyright 2019 Purism
 #
 # SPDX-License-Identifier:      GPL-2.0+
 #

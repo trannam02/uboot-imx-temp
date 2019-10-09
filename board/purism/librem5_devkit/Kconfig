@@ -9,6 +9,6 @@ config SYS_VENDOR
 config SYS_CONFIG_NAME
 	default "librem5_devkit"
 
-source "board/freescale/common/Kconfig"
+source "board/purism/common/Kconfig"
 
 endif
