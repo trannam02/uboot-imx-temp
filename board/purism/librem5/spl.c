@@ -53,6 +53,19 @@ struct i2c_pads_info i2c_pad_info1 = {
 	},
 };
 
+struct i2c_pads_info i2c_pad_info4 = {
+	.scl = {
+		.i2c_mode = IMX8MQ_PAD_I2C4_SCL__I2C4_SCL | PC,
+		.gpio_mode = IMX8MQ_PAD_I2C4_SCL__GPIO5_IO20 | PC,
+		.gp = IMX_GPIO_NR(5, 20),
+	},
+	.sda = {
+		.i2c_mode = IMX8MQ_PAD_I2C4_SDA__I2C4_SDA | PC,
+		.gpio_mode = IMX8MQ_PAD_I2C4_SDA__GPIO5_IO21 | PC,
+		.gp = IMX_GPIO_NR(5, 21),
+	},
+};
+
 #define USDHC1_PWR_GPIO IMX_GPIO_NR(2, 10)
 #define USDHC2_PWR_GPIO IMX_GPIO_NR(2, 19)
 
@@ -159,16 +172,19 @@ void init_charger_bq25896(void)
 {
 	u8 val;
 
+	/* Set the i2c bus */
+	setup_i2c(3, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info4);
+
 	/* limit the charge current to 1.6A */
-	i2c_reg_write(0x6b, 0x04, 0x19);
+	i2c_reg_write(0x6a, 0x04, 0x19);
 
 	/* limit the VINDPM to 3.9V  */
-	i2c_reg_write(0x6b, 0x0d, 0x8d);
+	i2c_reg_write(0x6a, 0x0d, 0x8d);
 
-	/* set the max voltage to 4.912V */
-	val = i2c_reg_read(0x6b, 0x6);
+	/* set the max voltage to 4.192V */
+	val = i2c_reg_read(0x6a, 0x6);
 	val = (val & ~0xFC) | 0x16 << 2;
-	i2c_reg_write(0x6b, 0x6, val);
+	i2c_reg_write(0x6a, 0x6, val);
 }
 
 #define LDO_VOLT_EN                     (1 << 6)
@@ -180,6 +196,9 @@ int power_init_board(void)
 		     BD71837_LDO7_VOLT};
 	u32 val;
 	int i, rv;
+
+	/* Set the i2c bus */
+	setup_i2c(0, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info1);
 
 	/*
 	 * Init PMIC
@@ -309,8 +328,6 @@ void board_init_f(ulong dummy)
 
 	enable_tzc380();
 
-	/* Adjust pmic voltage to 1.0V for 800M */
-	setup_i2c(0, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info1);
 
 	power_init_board();
 
