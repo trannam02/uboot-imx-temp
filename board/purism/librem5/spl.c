@@ -300,6 +300,8 @@ static int sdp_mmc_init(void)
 	return 0;
 }
 
+extern int board_ecspi_init(void);
+
 void board_init_f(ulong dummy)
 {
 	int ret;
@@ -328,8 +330,11 @@ void board_init_f(ulong dummy)
 
 	enable_tzc380();
 
-
 	power_init_board();
+
+	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
+	printf( "Initializing ECSPI bus\n" );
+	board_ecspi_init();
 
 	init_charger_bq25896();
 
