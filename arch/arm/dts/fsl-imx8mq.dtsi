@@ -47,6 +47,7 @@
 		usb0 = &usb3_0;
 		usb1 = &usb3_1;
 		spi0 = &qspi;
+		spi1 = &ecspi1;
 	};
 
 	memory@40000000 {
@@ -283,6 +284,20 @@
 		interrupts = <GIC_SPI 87 IRQ_TYPE_LEVEL_HIGH>;
 		#interrupt-cells = <3>;
 		interrupt-parent = <&gic>;
+	};
+
+	ecspi1: spi@30820000 {
+		compatible = "fsl,imx8mq-ecspi", "fsl,imx51-ecspi";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		reg = <0x0 0x30820000 0x0 0x10000>;
+		interrupts = <GIC_SPI 31 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clk IMX8MQ_CLK_ECSPI1_ROOT>,
+		       <&clk IMX8MQ_CLK_ECSPI1_ROOT>;
+		clock-names = "ipg", "per";
+		dmas = <&sdma1 0 7 1>, <&sdma1 1 7 2>;
+		dma-names = "rx", "tx";
+		status = "disabled";
 	};
 
 	uart1: serial@30860000 {
