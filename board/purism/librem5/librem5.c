@@ -95,7 +95,7 @@ int dram_init(void)
 #define USB_PHY_CTRL2			0xF0048
 #define USB_PHY_CTRL2_TXENABLEN0	BIT(8)
 
-static struct dwc3_device dwc3_device_data = {
+static struct dwc3_device dwc3_device0_data = {
 #ifdef CONFIG_SPL_BUILD
 	.maximum_speed = USB_SPEED_HIGH,
 #else
@@ -104,6 +104,18 @@ static struct dwc3_device dwc3_device_data = {
 	.base = USB1_BASE_ADDR,
 	.dr_mode = USB_DR_MODE_PERIPHERAL,
 	.index = 0,
+	.power_down_scale = 2,
+};
+
+static struct dwc3_device dwc3_device1_data = {
+#ifdef CONFIG_SPL_BUILD
+	.maximum_speed = USB_SPEED_HIGH,
+#else
+	.maximum_speed = USB_SPEED_SUPER,
+#endif
+	.base = USB2_BASE_ADDR,
+	.dr_mode = USB_DR_MODE_HOST,
+	.index = 1,
 	.power_down_scale = 2,
 };
 
@@ -144,12 +156,13 @@ int board_usb_init(int index, enum usb_init_type init)
 	imx8m_usb_power(index, true);
 
 	if (index == 0 && init == USB_INIT_DEVICE) {
-		dwc3_nxp_usb_phy_init(&dwc3_device_data);
-		return dwc3_uboot_init(&dwc3_device_data);
-	} else if (index == 0 && init == USB_INIT_HOST) {
-		return ret;
+		dwc3_nxp_usb_phy_init(&dwc3_device0_data);
+		return dwc3_uboot_init(&dwc3_device0_data);
 	}
-
+	if (index == 1 && init == USB_INIT_HOST) {
+		dwc3_nxp_usb_phy_init(&dwc3_device1_data);
+		return dwc3_uboot_init(&dwc3_device1_data);
+	}
 	return 0;
 }
 
@@ -158,7 +171,10 @@ int board_usb_cleanup(int index, enum usb_init_type init)
 	int ret = 0;
 	if (index == 0 && init == USB_INIT_DEVICE) {
 		dwc3_uboot_exit(index);
-	} 
+	}
+	if (index == 1 && init == USB_INIT_HOST) {
+		dwc3_uboot_exit(index);
+	}
 
 	imx8m_usb_power(index, false);
 
