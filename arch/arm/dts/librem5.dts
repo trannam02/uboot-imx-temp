@@ -33,13 +33,21 @@
 		};
 	};
 
-	pwmleds {
-		compatible = "pwm-leds";
+	gpio-leds {
+		compatible = "gpio-leds";
+		pinctrl-0 = <&pinctrl_led>;
 
-		ledpwm2 {
-			label = "PWM2";
-			pwms = <&pwm2 0 50000>;
-			max-brightness = <255>;
+		ledr {
+			label = "LED_R";
+			gpios = <&gpio5 3 0>;
+		};
+		ledg {
+			label = "LED_G";
+			gpios = <&gpio5 2 0>;
+		};
+		ledb {
+			label = "LED_B";
+			gpios = <&gpio1 13 0>;
 		};
 	};
 };
@@ -100,12 +108,20 @@
 			>;
 		};
 
+		pinctrl_led: ledgrp {
+			fsl,pins = <
+				MX8MQ_IOMUXC_SPDIF_TX_GPIO5_IO3		0x16 /* LED_R */
+				MX8MQ_IOMUXC_SAI3_MCLK_GPIO5_IO2	0x16 /* LED_G */
+				MX8MQ_IOMUXC_GPIO1_IO13_GPIO1_IO13	0x16 /* LED_B */
+			>;
+		};
+
 	        pinctrl_pwm1: pwm1grp {
 	                fsl,pins = <
 				MX8MQ_IOMUXC_SPDIF_EXT_CLK_PWM1_OUT     0x83 /* MOTO */
 			>;
 		};
-
+#if 0
 		pinctrl_pwm2: pwm2grp {
 			fsl,pins = <
 				MX8MQ_IOMUXC_GPIO1_IO13_PWM2_OUT	0x16 /* LED_B */
@@ -123,7 +139,7 @@
 			       MX8MQ_IOMUXC_SAI3_MCLK_PWM4_OUT		0x16 /* LED_G */
 		       >;
 		};
-		
+#endif
 		pinctrl_uart1: uart1grp {
 			fsl,pins = <
 				MX8MQ_IOMUXC_UART1_RXD_UART1_DCE_RX		0x79
@@ -285,7 +301,7 @@
  	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_ecspi1>;
  	status = "okay";
- 
+
 	flash0: winbond@0 {
  		reg = <0>;
  		#address-cells = <1>;
@@ -293,12 +309,27 @@
 		compatible = "spi-flash";
  		spi-max-frequency = <29000000>;
  	};
- };
+};
+
+/*
 &pwm2 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_pwm2>;
 	status = "okay";
 };
+
+&pwm3 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_pwm3>;
+	status = "okay";
+};
+
+&pwm4 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_pwm4>;
+	status = "okay";
+};
+*/
 
 &uart1 { /* console */
 	pinctrl-names = "default";

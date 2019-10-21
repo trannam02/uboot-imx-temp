@@ -307,6 +307,7 @@ out:
 #define HUB_EN IMX_GPIO_NR(1, 14)
 #define CHG_EN IMX_GPIO_NR(3, 2)
 #define CHG_OTG_OUT_EN IMX_GPIO_NR(3, 4)
+#define LED_G IMX_GPIO_NR(5, 2)
 
 static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO03__GPIO1_IO3 | MUX_PAD_CTRL(PAD_CTL_DSE6),
@@ -318,6 +319,7 @@ static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO14__GPIO1_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE1_B__GPIO3_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE3_B__GPIO3_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_SAI3_MCLK__GPIO5_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 };
 
 void spl_board_init(void)
@@ -412,6 +414,7 @@ void board_init_f(ulong dummy)
 	}
 
 	imx_iomux_v3_setup_multiple_pads(configure_pads, ARRAY_SIZE(configure_pads));
+	gpio_direction_output(LED_G, 1);
 	gpio_direction_input(VOL_UP);
 	gpio_direction_input(VOL_DOWN);
 	gpio_direction_output(TYPEC_MUX_EN, 1);
