@@ -197,9 +197,78 @@ int board_mmc_init(bd_t *bis)
 void init_charger_bq25896(void)
 {
 	u8 val;
+	int iinlim;
+#ifdef ENABLE_TPS65982_RESET
+	int timeout = 1000;
+#endif
 
 	/* Set the i2c bus */
-	setup_i2c(3, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info4);
+	i2c_set_bus_num(3);
+
+	/* check VBUS good */
+	val = i2c_reg_read(0x6a, 0x11);
+	printf("VBUS good %d\n", (val>>7) & 1 );
+	printf("VBUS mV %d\n", (val & 0x7f) * 100 + 2600);
+
+#ifdef ENABLE_TPS65982_RESET
+	/* Force DP/DM detection in case TPS was reset */
+	val = i2c_reg_read(0x6a, 0x02);
+	printf("REG0B 0x%x\n", val);
+	val = (val | 2);
+	i2c_reg_write(0x6a, 0x02, val);
+
+	/* when detection is finished bit returns to 0 */
+	while(i2c_reg_read(0x6a, 0x02) & 2) {
+		if ( --timeout == 0 ) {
+			printf("Timed out waiting for DP/DM detection\n");
+			break;
+		}
+		udelay( 1000 );
+	}
+#endif
+
+	val = i2c_reg_read(0x6a, 0x0b);
+	printf("REG0B 0x%x\n", val);
+
+	printf("VBUS_STAT 0x%x\n", val>>5 );
+	switch( val>>5 ) {
+	case 0:
+		printf("VBUS not detected\n");
+		break;
+	case 1:
+		printf("USB SDP IINLIM 500mA\n");
+		break;
+	case 2:
+		printf("USB CDP IINLIM 1500mA\n");
+		break;
+	case 3:
+		printf("USB DCP IINLIM 3500mA\n");
+		break;
+	case 4:
+		printf("MAXCHARGE IINLIM 1500mA\n");
+		break;
+	case 5:
+		printf("Unknown IINLIM 500mA\n");
+		break;
+	case 6:
+		printf("DIVIDER IINLIM > 1000mA\n");
+		break;
+	case 7:
+		printf("OTG\n");
+		break;
+	};
+
+	printf("CHRG_STAT 0x%x\n", (val>>3) & 0x3);
+	printf("PG_STAT 0x%x\n", (val>>2) & 1);
+	printf("SDP_STAT 0x%x\n", (val>>1) & 1);
+	printf("VSYS_STAT 0x%x\n", val & 1);
+
+	val = i2c_reg_read(0x6a, 0x00);
+	printf("REG00 0x%x\n", val);
+	iinlim = 100 + (val & 0x3f) * 50;
+	printf("IINLIM %d mA\n", iinlim );
+	printf("EN_HIZ 0x%x\n", (val>>7) & 1);
+	printf("EN_ILIM 0x%x\n", (val>>6) & 1);
 
 	/* limit the charge current to 1.6A */
 	i2c_reg_write(0x6a, 0x04, 0x19);
@@ -211,6 +280,7 @@ void init_charger_bq25896(void)
 	val = i2c_reg_read(0x6a, 0x6);
 	val = (val & ~0xFC) | 0x16 << 2;
 	i2c_reg_write(0x6a, 0x6, val);
+
 }
 
 #define LDO_VOLT_EN                     (1 << 6)
@@ -473,19 +543,19 @@ void board_init_f(ulong dummy)
 	enable_tzc380();
 
 	/* Enable and configure i2c buses not used below */
-	setup_i2c(1, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info1);
-	setup_i2c(2, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info2);
+	setup_i2c(1, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info2);
+	setup_i2c(2, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info3);
+	setup_i2c(3, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info4);
 
 	power_init_board();
 
 	init_pinmux();
 	init_tps65982();
+	init_charger_bq25896();
 
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
 	printf( "Initializing ECSPI bus\n" );
 	board_ecspi_init();
-
-	init_charger_bq25896();
 
 	/* DDR initialization */
 	spl_dram_init();
