@@ -109,7 +109,7 @@ int board_mmc_getcd(struct mmc *mmc)
 		break;
 	}
 
-	return 1;
+	return ret;
 }
 
 #define USDHC_PAD_CTRL	(PAD_CTL_DSE6 | PAD_CTL_HYS | PAD_CTL_PUE | \
