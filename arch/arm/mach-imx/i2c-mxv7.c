@@ -123,8 +123,10 @@ int setup_i2c(unsigned i2c_index, int speed, int slave_addr,
 
 	/* Make sure bus is idle */
 	ret = force_idle_bus(p);
-	if (ret)
+	if (ret) {
+		printf("%s: bus %d failed to idle\n", __func__, i2c_index );
 		goto err_idle;
+	};
 
 #ifndef CONFIG_DM_I2C
 	bus_i2c_init(i2c_index, speed, slave_addr, force_idle_bus, p);
