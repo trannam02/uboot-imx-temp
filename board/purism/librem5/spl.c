@@ -332,6 +332,45 @@ static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
 };
 
+int init_tps65982(void)
+{
+	int ret = 0;
+	char response[6];
+#ifdef ENABLE_TPS65982_RESET
+	u32 tps_reset = NFC_EN;
+#endif
+
+	/* Set the i2c bus */
+	i2c_set_bus_num(0);
+
+	ret = i2c_read(0x3f, 0x03, 1, (u8 *)response, 5);
+
+	printf("tps65982 mode %s\n", response);
+
+#ifdef ENABLE_TPS65982_RESET
+	if( response[1] == 'B' ) {
+		printf("tps65982 bringing reset low\n");
+		gpio_direction_output(NFC_EN, 0);
+		mdelay( 3 );
+		printf("tps65982 bringing reset high\n");
+		gpio_direction_output(NFC_EN, 1);
+		mdelay( 3 );
+		printf("tps65982 bringing reset low\n");
+		gpio_direction_output(NFC_EN, 0);
+		mdelay( 5 );
+
+		ret = i2c_read(0x3f, 0x03, 1, (u8 *)response, 5);
+		if( response[1] == 'B' ) {
+			printf("tps65982 failed to reset - %s\n", response);
+			return 1;
+		}
+
+		printf("tps65982 reset successful - %s\n", response);
+	}
+#endif
+	return ret;
+}
+
 void spl_board_init(void)
 {
 #ifndef CONFIG_SPL_USB_SDP_SUPPORT
@@ -440,6 +479,7 @@ void board_init_f(ulong dummy)
 	power_init_board();
 
 	init_pinmux();
+	init_tps65982();
 
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
 	printf( "Initializing ECSPI bus\n" );
