@@ -285,7 +285,6 @@ out:
 #endif
 
 /* not configured yet */
-#define NFC_EN IMX_GPIO_NR(4, 28)
 #define WWAN_EN IMX_GPIO_NR(3, 18)
 #define GPS_EN IMX_GPIO_NR(3, 12)
 #define WIFI_EN IMX_GPIO_NR(3, 10)
@@ -307,7 +306,12 @@ out:
 #define HUB_EN IMX_GPIO_NR(1, 14)
 #define CHG_EN IMX_GPIO_NR(3, 2)
 #define CHG_OTG_OUT_EN IMX_GPIO_NR(3, 4)
+#define NFC_EN IMX_GPIO_NR(4, 28)
 #define LED_G IMX_GPIO_NR(5, 2)
+#define SPI1_SCLK IMX_GPIO_NR(5, 6)
+#define SPI1_MOSI IMX_GPIO_NR(5, 7)
+#define SPI1_MISO IMX_GPIO_NR(5, 8)
+#define SPI1_SS0 IMX_GPIO_NR(5, 9)
 
 static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO03__GPIO1_IO3 | MUX_PAD_CTRL(PAD_CTL_DSE6),
@@ -319,7 +323,13 @@ static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO14__GPIO1_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE1_B__GPIO3_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE3_B__GPIO3_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_SAI3_RXFS__GPIO4_IO28 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_MCLK__GPIO5_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	/* configure SPI for input in case we need to reset the tps65982 */
+	IMX8MQ_PAD_ECSPI1_SCLK__GPIO5_IO6,
+	IMX8MQ_PAD_ECSPI1_MOSI__GPIO5_IO7,
+	IMX8MQ_PAD_ECSPI1_MISO__GPIO5_IO8,
+	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
 };
 
 void spl_board_init(void)
@@ -366,6 +376,35 @@ static int sdp_mmc_init(void)
 
 extern int board_ecspi_init(void);
 
+void init_pinmux(void)
+{
+	imx_iomux_v3_setup_multiple_pads(configure_pads, ARRAY_SIZE(configure_pads));
+	gpio_direction_output(LED_G, 1);
+	gpio_direction_input(VOL_UP);
+	gpio_direction_input(VOL_DOWN);
+
+	/* ensure charger is in the automated mode */
+	gpio_direction_output(NFC_EN, 0);
+	gpio_direction_output(CHG_EN, 0);
+	gpio_direction_output(CHG_OTG_OUT_EN, 0);
+
+	/* set SPI bus as input in case we reset the tps65982 */
+	gpio_direction_input(SPI1_SCLK);
+	gpio_direction_input(SPI1_MISO);
+	gpio_direction_input(SPI1_MOSI);
+	gpio_direction_input(SPI1_SS0);
+
+	/*
+	gpio_direction_output(TYPEC_MUX_EN, 1);
+	gpio_direction_output(CHG_OTG_OUT_EN, 1);
+	gpio_direction_output(HUB_EN, 1);
+	gpio_direction_output(HUB_nRESET, 1);
+	gpio_direction_output(SD_EN, 1);
+	gpio_direction_output(AUDIO_EN, 1);
+	*/
+
+}
+
 void board_init_f(ulong dummy)
 {
 	int ret;
@@ -400,6 +439,8 @@ void board_init_f(ulong dummy)
 
 	power_init_board();
 
+	init_pinmux();
+
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
 	printf( "Initializing ECSPI bus\n" );
 	board_ecspi_init();
@@ -412,18 +453,6 @@ void board_init_f(ulong dummy)
 	if (is_usb_boot()) {
 		sdp_mmc_init();
 	}
-
-	imx_iomux_v3_setup_multiple_pads(configure_pads, ARRAY_SIZE(configure_pads));
-	gpio_direction_output(LED_G, 1);
-	gpio_direction_input(VOL_UP);
-	gpio_direction_input(VOL_DOWN);
-	gpio_direction_output(TYPEC_MUX_EN, 1);
-	gpio_direction_output(CHG_EN, 1);
-	gpio_direction_output(CHG_OTG_OUT_EN, 1);
-	gpio_direction_output(HUB_EN, 1);
-	gpio_direction_output(HUB_nRESET, 1);
-	gpio_direction_output(SD_EN, 1);
-	gpio_direction_output(AUDIO_EN, 1);
 
 	board_init_r(NULL, 0);
 }
