@@ -46,6 +46,8 @@ int board_early_init_f(void)
 {
 	struct wdog_regs *wdog = (struct wdog_regs *)WDOG1_BASE_ADDR;
 
+	printf("%s: starting\n", __func__ );
+
 	imx_iomux_v3_setup_multiple_pads(wdog_pads, ARRAY_SIZE(wdog_pads));
 	set_wdog_reset(wdog);
 
@@ -57,6 +59,8 @@ int board_early_init_f(void)
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, bd_t *bd)
 {
+	printf("%s: starting\n", __func__ );
+
 	    return 0;
 }
 #endif
@@ -64,6 +68,8 @@ int ft_board_setup(void *blob, bd_t *bd)
 #ifdef CONFIG_BOARD_POSTCLK_INIT
 int board_postclk_init(void)
 {
+	printf("%s: starting\n", __func__ );
+
 	    /* TODO */
 	    return 0;
 }
@@ -71,6 +77,8 @@ int board_postclk_init(void)
 
 int dram_init(void)
 {
+	printf("%s: starting\n", __func__ );
+
 	/* rom_pointer[1] contains the size of TEE occupies */
 	if (rom_pointer[1])
 		gd->ram_size = PHYS_SDRAM_SIZE - rom_pointer[1];
@@ -152,8 +160,9 @@ static void dwc3_nxp_usb_phy_init(struct dwc3_device *dwc3)
 #if defined(CONFIG_USB_DWC3) || defined(CONFIG_USB_XHCI_IMX8M)
 int board_usb_init(int index, enum usb_init_type init)
 {
-	int ret = 0;
 	imx8m_usb_power(index, true);
+
+	printf("%s: starting\n", __func__ );
 
 	if (index == 0 && init == USB_INIT_DEVICE) {
 		dwc3_nxp_usb_phy_init(&dwc3_device0_data);
@@ -185,6 +194,8 @@ int board_usb_cleanup(int index, enum usb_init_type init)
 #ifdef CONFIG_LOAD_ENV_FROM_MMC_BOOT_PARTITION
 uint board_mmc_get_env_part(struct mmc *mmc)
 {
+	printf("%s: starting\n", __func__ );
+
 	uint part = (mmc->part_config >> 3) & PART_ACCESS_MASK;
 	if (part == 7)
 		part = 0;
@@ -208,8 +219,18 @@ static iomux_v3_cfg_t const ecspi_pads[] = {
 	IMX8MQ_PAD_ECSPI1_MISO__ECSPI1_MISO | MUX_PAD_CTRL(ECSPI_PAD_CTRL),
 };
 
+/* used if we reset the TPS65982 */
+static iomux_v3_cfg_t const ecspi_pads_hiz[] = {
+	IMX8MQ_PAD_ECSPI1_SCLK__GPIO5_IO6,
+	IMX8MQ_PAD_ECSPI1_MOSI__GPIO5_IO7,
+	IMX8MQ_PAD_ECSPI1_MISO__GPIO5_IO8,
+	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
+};
+
 int board_ecspi_init(void)
 {
+	printf("%s: starting\n", __func__ );
+
 	imx_iomux_v3_setup_multiple_pads(ecspi_pads, ARRAY_SIZE(ecspi_pads));
 
 	gpio_request(SPI_FLASH_CS, "spi_flash_cs");
@@ -219,17 +240,171 @@ int board_ecspi_init(void)
 	return 0;
 }
 
+#define SPI1_SCLK IMX_GPIO_NR(5, 6)
+#define SPI1_MOSI IMX_GPIO_NR(5, 7)
+#define SPI1_MISO IMX_GPIO_NR(5, 8)
+#define SPI1_SS0 IMX_GPIO_NR(5, 9)
+
+void ecspi_hiz(void)
+{
+	printf("%s: starting\n", __func__ );
+
+	imx_iomux_v3_setup_multiple_pads(ecspi_pads_hiz, ARRAY_SIZE(ecspi_pads_hiz));
+
+	gpio_request(SPI1_SCLK, "spi_SCLK");
+	gpio_direction_input(SPI1_SCLK);
+	gpio_request(SPI1_MISO, "spi_MISO");
+	gpio_direction_input(SPI1_MISO);
+	gpio_request(SPI1_MOSI, "spi_MOSI");
+	gpio_direction_input(SPI1_MOSI);
+	gpio_request(SPI1_SS0, "spi_SS0");
+	gpio_direction_input(SPI1_SS0);
+}
+
+#define NFC_EN IMX_GPIO_NR(4, 28)
+#ifdef CONFIG_LIBREM5_ASPEN
+#define TPS_RESET NFC_EN
+#else
+#define TPS_RESET IMX_GPIO_NR(3, 24)
+#endif
+
+int bq_read_reg( int reg_index )
+{
+	struct udevice *udev, *bus;
+	u8 reg;
+	int ret;
+
+	ret = uclass_get_device_by_seq(UCLASS_I2C, 3, &bus);
+	if (ret) {
+		printf("%s: No bus %d\n", __func__, 3);
+		return 0;
+	}
+
+	ret = i2c_get_chip(bus, 0x6a, 1, &udev);
+	if (ret) {
+		printf("%s: setting chip offset failed %d\n", __func__, ret);
+		return 0;
+	}
+
+	dm_i2c_read(udev, reg_index, &reg, 1);
+
+	return reg;
+}
+
+int read_vbat(void)
+{
+	u8 reg = bq_read_reg( 0x0e );
+
+	return (reg&0x7f)*20+2304;
+}
+
+int tps65982_wait_for_app(timeout, timeout_step)
+{
+	int ret;
+	char response[6];
+	struct udevice *udev, *bus;
+
+	printf( "%s: starting\n", __func__ );
+
+	/* Set the i2c bus */
+#ifndef CONFIG_DM_I2C
+	i2c_set_bus_num(0);
+#else
+	ret = uclass_get_device_by_seq(UCLASS_I2C, 0, &bus);
+	if (ret) {
+		printf("%s: No bus %d\n", __func__, 0);
+		return 1;
+	}
+
+	ret = i2c_get_chip(bus, 0x3f, 1, &udev);
+	if (ret) {
+		printf("%s: setting chip offset failed %d\n", __func__, ret);
+		return 1;
+	}
+#endif
+
+	while( timeout > 0 ) {
+#ifndef CONFIG_DM_I2C
+		ret = i2c_read(0x3f, 0x03, 1, (u8 *)response, 5);
+#else
+		ret = dm_i2c_read(udev, 0x03, (u8 *)response, 5);
+#endif
+		printf("tps65982 mode %s\n", response);
+		if( response[1] == 'A' )
+			return 0;
+		mdelay( timeout_step );
+		timeout -= timeout_step;
+		printf("tps65982 waited %d ms %c\n", timeout_step, response[1]);
+	}
+
+	return 1;
+}
+
+int init_tps65982(void)
+{
+	int vbat;
+
+	printf( "%s: starting\n", __func__ );
+
+	if( tps65982_wait_for_app(8000,2000) ) {
+		/* check that VBAT is present and greater than 3000 mV. reseting the
+		   tps65982 disconnects VBUS so we need a different power source.
+		   Battery voltage greater than 4.15V likely means the battery is not
+		   present.
+		 */
+		vbat = read_vbat();
+		if( vbat > 3000 && vbat < 4150)
+		{
+			printf("tps65982 attempting reset - %d mV\n", vbat);
+#ifdef CONFIG_DM_GPIO
+			gpio_request( TPS_RESET, "TPS reset" );
+#endif
+			ecspi_hiz();
+
+			gpio_direction_output(TPS_RESET, 0);
+			mdelay( 3 );
+			gpio_direction_output(TPS_RESET, 1);
+			mdelay( 2 );
+			gpio_direction_output(TPS_RESET, 0);
+			mdelay( 1000 );
+
+			if( tps65982_wait_for_app(8000,2000) ) {
+				printf("tps65982 failed to boot\n" );
+				board_ecspi_init();
+				return 1;
+			}
+
+			board_ecspi_init();
+		}
+		else
+		{
+			printf("vbat out of range to reset tps65982 %d mV\n", vbat );
+			return 1;
+		}
+
+	}
+
+	printf("tps65982 boot successful\n");
+	return 0;
+}
+
 int board_init(void)
 {
+	printf("%s: starting %d mV\n", __func__, read_vbat());
+
 #if defined(CONFIG_USB_DWC3) || defined(CONFIG_USB_XHCI_IMX8M)
 	init_usb_clk();
 #endif
+
+	init_tps65982();
 
 	return 0;
 }
 
 int board_late_init(void)
 {
+	printf("%s: starting\n", __func__ );
+
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
 	env_set("board_name", "librem5");
 	env_set("board_rev", "1.0");
