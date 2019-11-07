@@ -68,6 +68,19 @@ config TARGET_LIBREM5_DEVKIT
 	select IMX8M_LPDDR4
 endchoice
 
+choice
+	prompt  "Librem5 batch select"
+	depends on TARGET_LIBREM5
+
+config LIBREM5_ASPEN
+	bool "Purism Librem5 Aspen Batch"
+
+config LIBREM5_BIRCH
+	bool "Purism Librem5 Birch Batch"
+
+endchoice
+
+
 source "board/freescale/imx8mq_evk/Kconfig"
 source "board/freescale/imx8mq_arm2/Kconfig"
 source "board/freescale/imx8mm_evk/Kconfig"
