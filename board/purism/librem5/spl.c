@@ -198,34 +198,20 @@ void init_charger_bq25896(void)
 {
 	u8 val;
 	int iinlim;
-#ifdef ENABLE_TPS65982_RESET
-	int timeout = 1000;
-#endif
 
 	/* Set the i2c bus */
 	i2c_set_bus_num(3);
+
+	/* enable ADC conversions */
+	val = i2c_reg_read(0x6a, 0x02);
+	printf("REG0B 0x%x\n", val);
+	val = (val | 0xc0);
+	i2c_reg_write(0x6a, 0x02, val);
 
 	/* check VBUS good */
 	val = i2c_reg_read(0x6a, 0x11);
 	printf("VBUS good %d\n", (val>>7) & 1 );
 	printf("VBUS mV %d\n", (val & 0x7f) * 100 + 2600);
-
-#ifdef ENABLE_TPS65982_RESET
-	/* Force DP/DM detection in case TPS was reset */
-	val = i2c_reg_read(0x6a, 0x02);
-	printf("REG0B 0x%x\n", val);
-	val = (val | 2);
-	i2c_reg_write(0x6a, 0x02, val);
-
-	/* when detection is finished bit returns to 0 */
-	while(i2c_reg_read(0x6a, 0x02) & 2) {
-		if ( --timeout == 0 ) {
-			printf("Timed out waiting for DP/DM detection\n");
-			break;
-		}
-		udelay( 1000 );
-	}
-#endif
 
 	val = i2c_reg_read(0x6a, 0x0b);
 	printf("REG0B 0x%x\n", val);
@@ -324,8 +310,11 @@ int power_init_board(void)
 	 */
 	pmic_reg_write(p, BD71837_REGLOCK, 0);
 
+	/* find the reset cause */
+	pmic_reg_read(p, 0x29, &val);
+
 	/*
-	 * Reconfigure default voltages:
+	 * Reconfigure default voltages and disable:
 	 * - BUCK3: VDD_GPU_0V9 (1.00 -> 0.90)
 	 * - BUCK4: VDD_VPU_0V9 (1.00 -> 0.90)
 	 */
@@ -383,6 +372,10 @@ out:
 #define SPI1_MISO IMX_GPIO_NR(5, 8)
 #define SPI1_SS0 IMX_GPIO_NR(5, 9)
 
+#ifndef CONFIG_LIBREM5_ASPEN
+#define TPS_RESET IMX_GPIO_NR(3, 24)
+#endif
+
 static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO03__GPIO1_IO3 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_GPIO1_IO04__GPIO1_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
@@ -400,46 +393,10 @@ static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_ECSPI1_MOSI__GPIO5_IO7,
 	IMX8MQ_PAD_ECSPI1_MISO__GPIO5_IO8,
 	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
+#ifndef CONFIG_LIBREM5_ASPEN
+	IMX8MQ_PAD_SAI5_RXD3__GPIO3_IO24,
+#endif
 };
-
-int init_tps65982(void)
-{
-	int ret = 0;
-	char response[6];
-#ifdef ENABLE_TPS65982_RESET
-	u32 tps_reset = NFC_EN;
-#endif
-
-	/* Set the i2c bus */
-	i2c_set_bus_num(0);
-
-	ret = i2c_read(0x3f, 0x03, 1, (u8 *)response, 5);
-
-	printf("tps65982 mode %s\n", response);
-
-#ifdef ENABLE_TPS65982_RESET
-	if( response[1] == 'B' ) {
-		printf("tps65982 bringing reset low\n");
-		gpio_direction_output(NFC_EN, 0);
-		mdelay( 3 );
-		printf("tps65982 bringing reset high\n");
-		gpio_direction_output(NFC_EN, 1);
-		mdelay( 3 );
-		printf("tps65982 bringing reset low\n");
-		gpio_direction_output(NFC_EN, 0);
-		mdelay( 5 );
-
-		ret = i2c_read(0x3f, 0x03, 1, (u8 *)response, 5);
-		if( response[1] == 'B' ) {
-			printf("tps65982 failed to reset - %s\n", response);
-			return 1;
-		}
-
-		printf("tps65982 reset successful - %s\n", response);
-	}
-#endif
-	return ret;
-}
 
 void spl_board_init(void)
 {
@@ -503,8 +460,13 @@ void init_pinmux(void)
 	gpio_direction_input(SPI1_MOSI);
 	gpio_direction_input(SPI1_SS0);
 
+	gpio_direction_input(TYPEC_MUX_EN);
+
+#ifndef CONFIG_LIBREM5_ASPEN
+	gpio_direction_output(TPS_RESET, 0);
+#endif
+
 	/*
-	gpio_direction_output(TYPEC_MUX_EN, 1);
 	gpio_direction_output(CHG_OTG_OUT_EN, 1);
 	gpio_direction_output(HUB_EN, 1);
 	gpio_direction_output(HUB_nRESET, 1);
@@ -513,6 +475,7 @@ void init_pinmux(void)
 	*/
 
 }
+
 
 void board_init_f(ulong dummy)
 {
@@ -550,7 +513,6 @@ void board_init_f(ulong dummy)
 	power_init_board();
 
 	init_pinmux();
-	init_tps65982();
 	init_charger_bq25896();
 
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
