@@ -105,7 +105,7 @@ int board_mmc_getcd(struct mmc *mmc)
 		ret = 1;
 		break;
 	case USDHC2_BASE_ADDR:
-		ret = 1;
+		ret = 0;
 		break;
 	}
 
@@ -344,9 +344,7 @@ out:
 #endif
 
 /* not configured yet */
-#define WWAN_EN IMX_GPIO_NR(3, 18)
 #define GPS_EN IMX_GPIO_NR(3, 12)
-#define WIFI_EN IMX_GPIO_NR(3, 10)
 #define SMC_EN IMX_GPIO_NR(1, 6)
 #define DSI_EN IMX_GPIO_NR(1, 5)
 #define DSI_BIAS_EN IMX_GPIO_NR(1, 20)
@@ -365,6 +363,8 @@ out:
 #define HUB_EN IMX_GPIO_NR(1, 14)
 #define CHG_EN IMX_GPIO_NR(3, 2)
 #define CHG_OTG_OUT_EN IMX_GPIO_NR(3, 4)
+#define WIFI_EN IMX_GPIO_NR(3, 10)
+#define WWAN_EN IMX_GPIO_NR(3, 18)
 #define NFC_EN IMX_GPIO_NR(4, 28)
 #define LED_G IMX_GPIO_NR(5, 2)
 #define SPI1_SCLK IMX_GPIO_NR(5, 6)
@@ -386,6 +386,8 @@ static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_GPIO1_IO14__GPIO1_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE1_B__GPIO3_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE3_B__GPIO3_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_NAND_DATA04__GPIO3_IO10 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_NAND_WP_B__GPIO3_IO18 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_RXFS__GPIO4_IO28 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_MCLK__GPIO5_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	/* configure SPI for input in case we need to reset the tps65982 */
@@ -466,8 +468,9 @@ void init_pinmux(void)
 	gpio_direction_output(TPS_RESET, 0);
 #endif
 
+	gpio_direction_output(WWAN_EN, 0);
+	gpio_direction_output(WIFI_EN, 0);
 	/*
-	gpio_direction_output(CHG_OTG_OUT_EN, 1);
 	gpio_direction_output(HUB_EN, 1);
 	gpio_direction_output(HUB_nRESET, 1);
 	gpio_direction_output(SD_EN, 1);

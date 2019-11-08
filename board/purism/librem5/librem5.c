@@ -388,9 +388,18 @@ int init_tps65982(void)
 	return 0;
 }
 
+#define WIFI_EN IMX_GPIO_NR(3, 10)
+#define WWAN_EN IMX_GPIO_NR(3, 18)
+
 int board_init(void)
 {
 	printf("%s: starting %d mV\n", __func__, read_vbat());
+
+	/* force radios off */
+	gpio_request(WWAN_EN, "WWAN_EN");
+	gpio_direction_output(WWAN_EN, 0);
+	gpio_request(WIFI_EN, "WIFI_EN");
+	gpio_direction_output(WIFI_EN, 0);
 
 #if defined(CONFIG_USB_DWC3) || defined(CONFIG_USB_XHCI_IMX8M)
 	init_usb_clk();
