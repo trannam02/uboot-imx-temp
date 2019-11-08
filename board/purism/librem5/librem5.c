@@ -298,7 +298,7 @@ int read_vbat(void)
 	return (reg&0x7f)*20+2304;
 }
 
-int tps65982_wait_for_app(timeout, timeout_step)
+int tps65982_wait_for_app(int timeout, int timeout_step)
 {
 	int ret;
 	char response[6];
