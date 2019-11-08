@@ -61,8 +61,8 @@
 			fsl,pins = <
 				MX8MQ_IOMUXC_GPIO1_IO03_GPIO1_IO3		0x3f
 				MX8MQ_IOMUXC_GPIO1_IO04_GPIO1_IO4		0x3f
-				MX8MQ_IOMUXC_GPIO1_IO06_GPIO1_IO6		0xC0
-				MX8MQ_IOMUXC_GPIO1_IO07_GPIO1_IO7		0xC0
+				MX8MQ_IOMUXC_ENET_MDC_GPIO1_IO16		0xC0
+				MX8MQ_IOMUXC_ENET_MDIO_GPIO1_IO17		0xC0
 				MX8MQ_IOMUXC_GPIO1_IO11_GPIO1_IO11		0x3f
 				MX8MQ_IOMUXC_GPIO1_IO12_GPIO1_IO12		0x3f
 				MX8MQ_IOMUXC_GPIO1_IO14_GPIO1_IO14		0x3f
@@ -339,6 +339,7 @@
 	status = "okay";
 };
 
+#if 0
 &lcdif {
 	status = "okay";
 	disp-dev = "mipi_dsi_northwest";
@@ -369,6 +370,7 @@
 		};
 	};
 };
+#endif
 
 &uart3 { /* BT */
 	pinctrl-names = "default";
