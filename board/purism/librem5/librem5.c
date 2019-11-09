@@ -410,6 +410,15 @@ int board_init(void)
 	return 0;
 }
 
+#define VOL_DOWN IMX_GPIO_NR(1, 17)
+
+int fastboot_key_pressed(void)
+{
+	gpio_request(VOL_DOWN, "VOL-");
+	gpio_direction_input(VOL_DOWN);
+	return !gpio_get_value(VOL_DOWN);
+}
+
 int board_late_init(void)
 {
 	printf("%s: starting\n", __func__ );
@@ -422,6 +431,11 @@ int board_late_init(void)
 #ifdef CONFIG_ENV_IS_IN_MMC
 	board_late_mmc_env_init();
 #endif
+
+	if (fastboot_key_pressed()) {
+		printf("enter fastboot!\n");
+		env_set("bootcmd", "fastboot 0");
+	}
 
 	return 0;
 }
