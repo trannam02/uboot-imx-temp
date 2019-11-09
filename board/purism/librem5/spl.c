@@ -105,7 +105,7 @@ int board_mmc_getcd(struct mmc *mmc)
 		ret = 1;
 		break;
 	case USDHC2_BASE_ADDR:
-		ret = 0;
+		ret = 1;
 		break;
 	}
 
@@ -267,6 +267,11 @@ void init_charger_bq25896(void)
 	val = (val & ~0xFC) | 0x16 << 2;
 	i2c_reg_write(0x6a, 0x6, val);
 
+	/* set the SYS_MIN to 3.7V */
+	val = i2c_reg_read(0x6a, 0x3);
+	val = val | 0xE;
+	i2c_reg_write(0x6a, 0x3, val);
+
 }
 
 #define LDO_VOLT_EN                     (1 << 6)
@@ -312,6 +317,7 @@ int power_init_board(void)
 
 	/* find the reset cause */
 	pmic_reg_read(p, 0x29, &val);
+	printf("%s: reset cause %d\n", __func__, val);
 
 	/*
 	 * Reconfigure default voltages and disable:
@@ -343,27 +349,25 @@ out:
 }
 #endif
 
-/* not configured yet */
-#define GPS_EN IMX_GPIO_NR(3, 12)
-#define SMC_EN IMX_GPIO_NR(1, 6)
-#define DSI_EN IMX_GPIO_NR(1, 5)
-#define DSI_BIAS_EN IMX_GPIO_NR(1, 20)
-#define CAMERA_EN IMX_GPIO_NR(1, 0)
-#define FLASH_EN IMX_GPIO_NR(1, 23)
-#define WWAN_nRESET IMX_GPIO_NR(3, 1)
-#define BL_EN IMX_GPIO_NR(3, 14)
-
 /* configured */
+#define CAMERA_EN IMX_GPIO_NR(1, 0)
 #define SD_EN IMX_GPIO_NR(1, 3)
 #define AUDIO_EN IMX_GPIO_NR(1, 4)
-#define VOL_UP IMX_GPIO_NR(1, 16)
-#define VOL_DOWN IMX_GPIO_NR(1, 17)
+#define DSI_EN IMX_GPIO_NR(1, 5)
+#define SMC_EN IMX_GPIO_NR(1, 6)
 #define TYPEC_MUX_EN IMX_GPIO_NR(1, 11)
 #define HUB_nRESET IMX_GPIO_NR(1, 12)
 #define HUB_EN IMX_GPIO_NR(1, 14)
+#define VOL_UP IMX_GPIO_NR(1, 16)
+#define VOL_DOWN IMX_GPIO_NR(1, 17)
+#define DSI_BIAS_EN IMX_GPIO_NR(1, 20)
+#define FLASH_EN IMX_GPIO_NR(1, 23)
+#define WWAN_nRESET IMX_GPIO_NR(3, 1)
 #define CHG_EN IMX_GPIO_NR(3, 2)
 #define CHG_OTG_OUT_EN IMX_GPIO_NR(3, 4)
 #define WIFI_EN IMX_GPIO_NR(3, 10)
+#define GPS_EN IMX_GPIO_NR(3, 12)
+#define BL_EN IMX_GPIO_NR(3, 14)
 #define WWAN_EN IMX_GPIO_NR(3, 18)
 #define NFC_EN IMX_GPIO_NR(4, 28)
 #define LED_G IMX_GPIO_NR(5, 2)
@@ -377,16 +381,24 @@ out:
 #endif
 
 static iomux_v3_cfg_t const configure_pads[] = {
+	IMX8MQ_PAD_GPIO1_IO00__GPIO1_IO0 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_GPIO1_IO03__GPIO1_IO3 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_GPIO1_IO04__GPIO1_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_ENET_MDC__GPIO1_IO16 | MUX_PAD_CTRL(PAD_CTL_PUE),
-	IMX8MQ_PAD_ENET_MDIO__GPIO1_IO17 | MUX_PAD_CTRL(PAD_CTL_PUE),
+	IMX8MQ_PAD_GPIO1_IO05__GPIO1_IO5 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_GPIO1_IO06__GPIO1_IO6 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_GPIO1_IO11__GPIO1_IO11 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_GPIO1_IO12__GPIO1_IO12 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_GPIO1_IO14__GPIO1_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_ENET_MDC__GPIO1_IO16 | MUX_PAD_CTRL(PAD_CTL_PUE),
+	IMX8MQ_PAD_ENET_MDIO__GPIO1_IO17 | MUX_PAD_CTRL(PAD_CTL_PUE),
+	IMX8MQ_PAD_ENET_TD1__GPIO1_IO20 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_ENET_TXC__GPIO1_IO23 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_NAND_CE0_B__GPIO3_IO1 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE1_B__GPIO3_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_CE3_B__GPIO3_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_DATA04__GPIO3_IO10 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_NAND_DATA06__GPIO3_IO12 | MUX_PAD_CTRL(PAD_CTL_DSE6),
+	IMX8MQ_PAD_NAND_DQS__GPIO3_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_NAND_WP_B__GPIO3_IO18 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_RXFS__GPIO4_IO28 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_MCLK__GPIO5_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
@@ -469,13 +481,20 @@ void init_pinmux(void)
 #endif
 
 	gpio_direction_output(WWAN_EN, 0);
+	gpio_direction_output(WWAN_nRESET, 1);
 	gpio_direction_output(WIFI_EN, 0);
-	/*
-	gpio_direction_output(HUB_EN, 1);
+
+	gpio_direction_output(HUB_EN, 0);
 	gpio_direction_output(HUB_nRESET, 1);
-	gpio_direction_output(SD_EN, 1);
-	gpio_direction_output(AUDIO_EN, 1);
-	*/
+	gpio_direction_output(SD_EN, 0);
+	gpio_direction_output(AUDIO_EN, 0);
+	gpio_direction_output(DSI_EN, 0);
+	gpio_direction_output(SMC_EN, 0);
+	gpio_direction_output(CAMERA_EN, 0);
+	gpio_direction_output(FLASH_EN, 0);
+	gpio_direction_output(DSI_BIAS_EN, 0);
+	gpio_direction_output(GPS_EN, 0);
+	gpio_direction_output(BL_EN, 0);
 
 }
 
@@ -529,5 +548,5 @@ void board_init_f(ulong dummy)
 		sdp_mmc_init();
 	}
 
-	board_init_r(NULL, 0);
+	//board_init_r(NULL, 0);
 }
