@@ -431,8 +431,6 @@ void spl_board_init(void)
 int board_fit_config_name_match(const char *name)
 {
 	/* Just empty function now - can't decide what to choose */
-	debug("%s: %s\n", __func__, name);
-
 	return 0;
 }
 #endif
@@ -487,7 +485,7 @@ void init_pinmux(void)
 	gpio_direction_output(HUB_EN, 0);
 	gpio_direction_output(HUB_nRESET, 1);
 	gpio_direction_output(SD_EN, 0);
-	gpio_direction_output(AUDIO_EN, 0);
+	gpio_direction_output(AUDIO_EN, 1);
 	gpio_direction_output(DSI_EN, 0);
 	gpio_direction_output(SMC_EN, 0);
 	gpio_direction_output(CAMERA_EN, 0);
@@ -527,6 +525,9 @@ void board_init_f(ulong dummy)
 
 	enable_tzc380();
 
+	printf( "Initializing pinmux\n" );
+	init_pinmux();
+
 	/* Enable and configure i2c buses not used below */
 	setup_i2c(1, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info2);
 	setup_i2c(2, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info3);
@@ -534,7 +535,6 @@ void board_init_f(ulong dummy)
 
 	power_init_board();
 
-	init_pinmux();
 	init_charger_bq25896();
 
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
