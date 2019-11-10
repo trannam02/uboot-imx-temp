@@ -29,6 +29,8 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
+//#define ENABLE_TPS_RESET
+
 #define UART_PAD_CTRL	(PAD_CTL_DSE6 | PAD_CTL_FSEL1)
 
 #define WDOG_PAD_CTRL	(PAD_CTL_DSE6 | PAD_CTL_HYS | PAD_CTL_PUE)
@@ -59,8 +61,6 @@ int board_early_init_f(void)
 #ifdef CONFIG_OF_BOARD_SETUP
 int ft_board_setup(void *blob, bd_t *bd)
 {
-	printf("%s: starting\n", __func__ );
-
 	    return 0;
 }
 #endif
@@ -68,8 +68,6 @@ int ft_board_setup(void *blob, bd_t *bd)
 #ifdef CONFIG_BOARD_POSTCLK_INIT
 int board_postclk_init(void)
 {
-	printf("%s: starting\n", __func__ );
-
 	    /* TODO */
 	    return 0;
 }
@@ -77,8 +75,6 @@ int board_postclk_init(void)
 
 int dram_init(void)
 {
-	printf("%s: starting\n", __func__ );
-
 	/* rom_pointer[1] contains the size of TEE occupies */
 	if (rom_pointer[1])
 		gd->ram_size = PHYS_SDRAM_SIZE - rom_pointer[1];
@@ -353,6 +349,7 @@ int init_tps65982(void)
 		   present.
 		 */
 		vbat = read_vbat();
+#ifdef ENABLE_TPS_RESET
 		if( vbat > 3000 && vbat < 4150)
 		{
 			printf("tps65982 attempting reset - %d mV\n", vbat);
@@ -381,7 +378,9 @@ int init_tps65982(void)
 			printf("vbat out of range to reset tps65982 %d mV\n", vbat );
 			return 1;
 		}
-
+#else
+		printf("tps65982 APP boot failed %d mV\n", vbat );
+#endif
 	}
 
 	printf("tps65982 boot successful\n");
@@ -402,6 +401,7 @@ int board_init(void)
 	gpio_direction_output(WIFI_EN, 0);
 
 #if defined(CONFIG_USB_DWC3) || defined(CONFIG_USB_XHCI_IMX8M)
+	printf("%s: initializing USB clk\n", __func__);
 	init_usb_clk();
 #endif
 
