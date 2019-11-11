@@ -9,7 +9,6 @@
 #include <errno.h>
 #include <asm/io.h>
 #include <miiphy.h>
-#include <netdev.h>
 #include <asm/mach-imx/iomux-v3.h>
 #include <asm-generic/gpio.h>
 #include <fsl_esdhc.h>
@@ -26,6 +25,7 @@
 #include "../common/tcpc.h"
 #include <usb.h>
 #include <dwc3-uboot.h>
+#include "librem5.h"
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -223,23 +223,18 @@ static iomux_v3_cfg_t const ecspi_pads_hiz[] = {
 	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
 };
 
+extern int set_clk_ecspi(int);
+
 int board_ecspi_init(void)
 {
 	printf("%s: starting\n", __func__ );
 
 	imx_iomux_v3_setup_multiple_pads(ecspi_pads, ARRAY_SIZE(ecspi_pads));
 
-	gpio_request(SPI_FLASH_CS, "spi_flash_cs");
-
 	set_clk_ecspi(1);
 
 	return 0;
 }
-
-#define SPI1_SCLK IMX_GPIO_NR(5, 6)
-#define SPI1_MOSI IMX_GPIO_NR(5, 7)
-#define SPI1_MISO IMX_GPIO_NR(5, 8)
-#define SPI1_SS0 IMX_GPIO_NR(5, 9)
 
 void ecspi_hiz(void)
 {
@@ -247,22 +242,11 @@ void ecspi_hiz(void)
 
 	imx_iomux_v3_setup_multiple_pads(ecspi_pads_hiz, ARRAY_SIZE(ecspi_pads_hiz));
 
-	gpio_request(SPI1_SCLK, "spi_SCLK");
 	gpio_direction_input(SPI1_SCLK);
-	gpio_request(SPI1_MISO, "spi_MISO");
 	gpio_direction_input(SPI1_MISO);
-	gpio_request(SPI1_MOSI, "spi_MOSI");
 	gpio_direction_input(SPI1_MOSI);
-	gpio_request(SPI1_SS0, "spi_SS0");
 	gpio_direction_input(SPI1_SS0);
 }
-
-#define NFC_EN IMX_GPIO_NR(4, 28)
-#ifdef CONFIG_LIBREM5_ASPEN
-#define TPS_RESET NFC_EN
-#else
-#define TPS_RESET IMX_GPIO_NR(3, 24)
-#endif
 
 int bq_read_reg( int reg_index )
 {
@@ -273,13 +257,13 @@ int bq_read_reg( int reg_index )
 	ret = uclass_get_device_by_seq(UCLASS_I2C, 3, &bus);
 	if (ret) {
 		printf("%s: No bus %d\n", __func__, 3);
-		return 0;
+		return -ENODEV;
 	}
 
 	ret = i2c_get_chip(bus, 0x6a, 1, &udev);
 	if (ret) {
 		printf("%s: setting chip offset failed %d\n", __func__, ret);
-		return 0;
+		return -EINVAL;
 	}
 
 	dm_i2c_read(udev, reg_index, &reg, 1);
@@ -287,11 +271,55 @@ int bq_read_reg( int reg_index )
 	return reg;
 }
 
+int bq_write_reg( int reg_index, u8 val )
+{
+	struct udevice *udev, *bus;
+	int ret;
+
+	ret = uclass_get_device_by_seq(UCLASS_I2C, 3, &bus);
+	if (ret) {
+		printf("%s: No bus %d\n", __func__, 3);
+		return 1;
+	}
+
+	ret = i2c_get_chip(bus, 0x6a, 1, &udev);
+	if (ret) {
+		printf("%s: setting chip offset failed %d\n", __func__, ret);
+		return 1;
+	}
+
+	dm_i2c_write(udev, reg_index, &val, 1);
+
+	return 0;
+}
+
 int read_vbat(void)
 {
-	u8 reg = bq_read_reg( 0x0e );
+	u8 reg02, reg03, reg0e;
 
-	return (reg&0x7f)*20+2304;
+	printf("%s: disable the charger\n", __func__);
+
+	/* disable the charger */
+	reg03 = bq_read_reg( 0x03 );
+	bq_write_reg( 0x03, reg03 & ~0x10 );
+
+	printf("%s: force a conversion\n", __func__);
+
+	/* force a conversion */
+	reg02 = bq_read_reg( 0x02 );
+	bq_write_reg( 0x03, reg02 & 0x80 );
+
+	udelay( 100 );
+
+	reg0e = bq_read_reg( 0x0e );
+
+	printf("%s: restart charger\n", __func__);
+
+	/* return the charger to it's original state */
+	reg03 = bq_read_reg( 0x03 );
+	bq_write_reg( 0x03, reg03 );
+
+	return (reg0e & 0x7f) * 20 + 2304;
 }
 
 int tps65982_wait_for_app(int timeout, int timeout_step)
@@ -380,6 +408,7 @@ int init_tps65982(void)
 		}
 #else
 		printf("tps65982 APP boot failed %d mV\n", vbat );
+		return 1;
 #endif
 	}
 
@@ -387,24 +416,143 @@ int init_tps65982(void)
 	return 0;
 }
 
-#define WIFI_EN IMX_GPIO_NR(3, 10)
-#define WWAN_EN IMX_GPIO_NR(3, 18)
+/*
+ * set some safe defaults for the battery charger 
+ */
+int init_charger_bq25896(void)
+{
+	u8 val;
+	int iinlim, vbat, ret;
+	struct udevice *udev, *bus;
+
+	/* Set the i2c bus */
+	ret = uclass_get_device_by_seq(UCLASS_I2C, 3, &bus);
+	if (ret) {
+		printf("%s: No bus 3\n", __func__);
+		return ret;
+	}
+
+	ret = i2c_get_chip(bus, 0x6a, 1, &udev);
+	if (ret) {
+		printf("%s: setting chip offset failed %d\n", __func__, ret);
+		return ret;
+	}
+
+	/* enable automatic DC conversions */
+	val = dm_i2c_reg_read(udev, 0x02);
+	printf("REG0B 0x%x\n", val);
+	val = (val & ~0xc0) | 0x40;
+	dm_i2c_reg_write(udev, 0x02, val);
+
+	/* check VBUS good */
+	val = dm_i2c_reg_read(udev, 0x11);
+	printf("VBUS good %d\n", (val>>7) & 1 );
+	printf("VBUS mV %d\n", (val & 0x7f) * 100 + 2600);
+
+	val = dm_i2c_reg_read(udev, 0x0b);
+	printf("REG0B 0x%x\n", val);
+
+	printf("VBUS_STAT 0x%x\n", val>>5 );
+	switch( val>>5 ) {
+	case 0:
+		printf("VBUS not detected\n");
+		break;
+	case 1:
+		printf("USB SDP IINLIM 500mA\n");
+		break;
+	case 2:
+		printf("USB CDP IINLIM 1500mA\n");
+		break;
+	case 3:
+		printf("USB DCP IINLIM 3500mA\n");
+		break;
+	case 4:
+		printf("MAXCHARGE IINLIM 1500mA\n");
+		break;
+	case 5:
+		printf("Unknown IINLIM 500mA\n");
+		break;
+	case 6:
+		printf("DIVIDER IINLIM > 1000mA\n");
+		break;
+	case 7:
+		printf("OTG\n");
+		break;
+	};
+
+	printf("CHRG_STAT 0x%x\n", (val>>3) & 0x3);
+	printf("PG_STAT 0x%x\n", (val>>2) & 1);
+	printf("SDP_STAT 0x%x\n", (val>>1) & 1);
+	printf("VSYS_STAT 0x%x\n", val & 1);
+
+	val = dm_i2c_reg_read(udev, 0x00);
+	printf("REG00 0x%x\n", val);
+	iinlim = 100 + (val & 0x3f) * 50;
+	printf("IINLIM %d mA\n", iinlim );
+	printf("EN_HIZ 0x%x\n", (val>>7) & 1);
+	printf("EN_ILIM 0x%x\n", (val>>6) & 1);
+
+	/* check VBAT */
+	val = dm_i2c_reg_read(udev, 0x0e);
+	vbat = (val & 0x7f) * 20 + 2304;
+	printf("VBAT mV %d\n", vbat);
+
+	if ((vbat < 2400) && (iinlim <= 500)) {
+		/* battery voltage too low and
+		 * insufficient current to boot linux.
+		 * Keep the charger disabled and try to boot
+		 */
+		gpio_direction_output(LED_G, 0);
+		gpio_direction_output(LED_R, 1);
+		printf("%s: voltage and current too low linux probably won't boot\n", __func__);
+		/* allow trickle charge 128 mA */
+		dm_i2c_reg_write(udev, 0x04, 0x1);
+	} else {
+		if (iinlim > 500) {
+			/* have enough voltage and current to fastcharge */
+			dm_i2c_reg_write(udev, 0x04, 0x19);
+			printf("%s: fastcharge\n", __func__);
+		/* allow trickle charge 128 mA */
+		} else {
+			/* allow trickle charge 256 mA */
+			dm_i2c_reg_write(udev, 0x04, 0x2);
+			printf("%s: tricklecharge 256 mA\n", __func__);
+		}
+	}
+
+	/* re-enable charger */
+	val = dm_i2c_reg_read(udev, 0x03);
+	val = val | 0x10;
+	dm_i2c_reg_write(udev, 0x03, val);
+
+	/* limit the VINDPM to 3.9V  */
+	dm_i2c_reg_write(udev, 0x0d, 0x8d);
+
+	/* set the max voltage to 4.192V */
+	val = dm_i2c_reg_read(udev, 0x6);
+	val = (val & ~0xFC) | 0x16 << 2;
+	dm_i2c_reg_write(udev, 0x6, val);
+
+	/* set the SYS_MIN to 3.7V */
+	val = dm_i2c_reg_read(udev, 0x3);
+	val = val | 0xE;
+	dm_i2c_reg_write(udev, 0x3, val);
+
+	return 0;
+}
 
 int board_init(void)
 {
 	printf("%s: starting %d mV\n", __func__, read_vbat());
 
-	/* force radios off */
-	gpio_request(WWAN_EN, "WWAN_EN");
-	gpio_direction_output(WWAN_EN, 0);
-	gpio_request(WIFI_EN, "WIFI_EN");
-	gpio_direction_output(WIFI_EN, 0);
+	init_pinmux();
 
 #if defined(CONFIG_USB_DWC3) || defined(CONFIG_USB_XHCI_IMX8M)
 	printf("%s: initializing USB clk\n", __func__);
 	init_usb_clk();
 #endif
 
+	init_charger_bq25896();
 	init_tps65982();
 
 	return 0;
@@ -414,7 +562,6 @@ int board_init(void)
 
 int fastboot_key_pressed(void)
 {
-	gpio_request(VOL_DOWN, "VOL-");
 	gpio_direction_input(VOL_DOWN);
 	return !gpio_get_value(VOL_DOWN);
 }

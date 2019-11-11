@@ -24,6 +24,7 @@
 #include <spl.h>
 #include <usb.h>
 #include <dwc3-uboot.h>
+#include "librem5.h"
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -192,72 +193,46 @@ int board_mmc_init(bd_t *bis)
 
 #ifdef CONFIG_POWER
 /*
- * set some safe defaults for the battery charger 
+ * Disable the charger - it will be re-enabled in u-boot
  */
-void init_charger_bq25896(void)
+void disable_charger_bq25896(void)
 {
 	u8 val;
 	int iinlim;
+	int timeout = 2000; // ms
 
 	/* Set the i2c bus */
 	i2c_set_bus_num(3);
 
-	/* enable ADC conversions */
+	/* disable charger - will get re-enabled in u-boot */
+	val = i2c_reg_read(0x6a, 0x03);
+	printf("REG03 0x%x\n", val);
+	val = val & ~0x10;
+	i2c_reg_write(0x6a, 0x03, val);
+
+	/* enable automatic ADC conversions */
 	val = i2c_reg_read(0x6a, 0x02);
-	printf("REG0B 0x%x\n", val);
-	val = (val | 0xc0);
+	printf("REG02 0x%x\n", val);
+	val = (val & ~0xc0) | 0x40;
 	i2c_reg_write(0x6a, 0x02, val);
 
-	/* check VBUS good */
+	/* disable STAT pin */
+	val = i2c_reg_read(0x6a, 0x07);
+	printf("REG07 0x%x\n", val);
+	val = val & ~0x40;
+	i2c_reg_write(0x6a, 0x07, val);
+
+	/* check VBUS */
 	val = i2c_reg_read(0x6a, 0x11);
 	printf("VBUS good %d\n", (val>>7) & 1 );
 	printf("VBUS mV %d\n", (val & 0x7f) * 100 + 2600);
 
-	val = i2c_reg_read(0x6a, 0x0b);
-	printf("REG0B 0x%x\n", val);
+	/* check VBAT */
+	val = i2c_reg_read(0x6a, 0x0e);
+	printf("VBAT mV %d\n", (val & 0x7f) * 20 + 2304);
 
-	printf("VBUS_STAT 0x%x\n", val>>5 );
-	switch( val>>5 ) {
-	case 0:
-		printf("VBUS not detected\n");
-		break;
-	case 1:
-		printf("USB SDP IINLIM 500mA\n");
-		break;
-	case 2:
-		printf("USB CDP IINLIM 1500mA\n");
-		break;
-	case 3:
-		printf("USB DCP IINLIM 3500mA\n");
-		break;
-	case 4:
-		printf("MAXCHARGE IINLIM 1500mA\n");
-		break;
-	case 5:
-		printf("Unknown IINLIM 500mA\n");
-		break;
-	case 6:
-		printf("DIVIDER IINLIM > 1000mA\n");
-		break;
-	case 7:
-		printf("OTG\n");
-		break;
-	};
-
-	printf("CHRG_STAT 0x%x\n", (val>>3) & 0x3);
-	printf("PG_STAT 0x%x\n", (val>>2) & 1);
-	printf("SDP_STAT 0x%x\n", (val>>1) & 1);
-	printf("VSYS_STAT 0x%x\n", val & 1);
-
-	val = i2c_reg_read(0x6a, 0x00);
-	printf("REG00 0x%x\n", val);
-	iinlim = 100 + (val & 0x3f) * 50;
-	printf("IINLIM %d mA\n", iinlim );
-	printf("EN_HIZ 0x%x\n", (val>>7) & 1);
-	printf("EN_ILIM 0x%x\n", (val>>6) & 1);
-
-	/* limit the charge current to 1.6A */
-	i2c_reg_write(0x6a, 0x04, 0x19);
+	/* limit the charge current to 128mA */
+	i2c_reg_write(0x6a, 0x04, 0x2);
 
 	/* limit the VINDPM to 3.9V  */
 	i2c_reg_write(0x6a, 0x0d, 0x8d);
@@ -349,69 +324,6 @@ out:
 }
 #endif
 
-/* configured */
-#define CAMERA_EN IMX_GPIO_NR(1, 0)
-#define SD_EN IMX_GPIO_NR(1, 3)
-#define AUDIO_EN IMX_GPIO_NR(1, 4)
-#define DSI_EN IMX_GPIO_NR(1, 5)
-#define SMC_EN IMX_GPIO_NR(1, 6)
-#define TYPEC_MUX_EN IMX_GPIO_NR(1, 11)
-#define HUB_nRESET IMX_GPIO_NR(1, 12)
-#define HUB_EN IMX_GPIO_NR(1, 14)
-#define VOL_UP IMX_GPIO_NR(1, 16)
-#define VOL_DOWN IMX_GPIO_NR(1, 17)
-#define DSI_BIAS_EN IMX_GPIO_NR(1, 20)
-#define FLASH_EN IMX_GPIO_NR(1, 23)
-#define WWAN_nRESET IMX_GPIO_NR(3, 1)
-#define CHG_EN IMX_GPIO_NR(3, 2)
-#define CHG_OTG_OUT_EN IMX_GPIO_NR(3, 4)
-#define WIFI_EN IMX_GPIO_NR(3, 10)
-#define GPS_EN IMX_GPIO_NR(3, 12)
-#define BL_EN IMX_GPIO_NR(3, 14)
-#define WWAN_EN IMX_GPIO_NR(3, 18)
-#define NFC_EN IMX_GPIO_NR(4, 28)
-#define LED_G IMX_GPIO_NR(5, 2)
-#define SPI1_SCLK IMX_GPIO_NR(5, 6)
-#define SPI1_MOSI IMX_GPIO_NR(5, 7)
-#define SPI1_MISO IMX_GPIO_NR(5, 8)
-#define SPI1_SS0 IMX_GPIO_NR(5, 9)
-
-#ifndef CONFIG_LIBREM5_ASPEN
-#define TPS_RESET IMX_GPIO_NR(3, 24)
-#endif
-
-static iomux_v3_cfg_t const configure_pads[] = {
-	IMX8MQ_PAD_GPIO1_IO00__GPIO1_IO0 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO03__GPIO1_IO3 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO04__GPIO1_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO05__GPIO1_IO5 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO06__GPIO1_IO6 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO11__GPIO1_IO11 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO12__GPIO1_IO12 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_GPIO1_IO14__GPIO1_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_ENET_MDC__GPIO1_IO16 | MUX_PAD_CTRL(PAD_CTL_PUE),
-	IMX8MQ_PAD_ENET_MDIO__GPIO1_IO17 | MUX_PAD_CTRL(PAD_CTL_PUE),
-	IMX8MQ_PAD_ENET_TD1__GPIO1_IO20 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_ENET_TXC__GPIO1_IO23 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_CE0_B__GPIO3_IO1 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_CE1_B__GPIO3_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_CE3_B__GPIO3_IO4 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_DATA04__GPIO3_IO10 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_DATA06__GPIO3_IO12 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_DQS__GPIO3_IO14 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_NAND_WP_B__GPIO3_IO18 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_SAI3_RXFS__GPIO4_IO28 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	IMX8MQ_PAD_SAI3_MCLK__GPIO5_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	/* configure SPI for input in case we need to reset the tps65982 */
-	IMX8MQ_PAD_ECSPI1_SCLK__GPIO5_IO6,
-	IMX8MQ_PAD_ECSPI1_MOSI__GPIO5_IO7,
-	IMX8MQ_PAD_ECSPI1_MISO__GPIO5_IO8,
-	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
-#ifndef CONFIG_LIBREM5_ASPEN
-	IMX8MQ_PAD_SAI5_RXD3__GPIO3_IO24,
-#endif
-};
-
 void spl_board_init(void)
 {
 #ifndef CONFIG_SPL_USB_SDP_SUPPORT
@@ -454,47 +366,6 @@ static int sdp_mmc_init(void)
 
 extern int board_ecspi_init(void);
 
-void init_pinmux(void)
-{
-	imx_iomux_v3_setup_multiple_pads(configure_pads, ARRAY_SIZE(configure_pads));
-	gpio_direction_output(LED_G, 1);
-	gpio_direction_input(VOL_UP);
-	gpio_direction_input(VOL_DOWN);
-
-	/* ensure charger is in the automated mode */
-	gpio_direction_output(NFC_EN, 0);
-	gpio_direction_output(CHG_EN, 0);
-	gpio_direction_output(CHG_OTG_OUT_EN, 0);
-
-	/* set SPI bus as input in case we reset the tps65982 */
-	gpio_direction_input(SPI1_SCLK);
-	gpio_direction_input(SPI1_MISO);
-	gpio_direction_input(SPI1_MOSI);
-	gpio_direction_input(SPI1_SS0);
-
-	gpio_direction_input(TYPEC_MUX_EN);
-
-#ifndef CONFIG_LIBREM5_ASPEN
-	gpio_direction_output(TPS_RESET, 0);
-#endif
-
-	gpio_direction_output(WWAN_EN, 0);
-	gpio_direction_output(WWAN_nRESET, 1);
-	gpio_direction_output(WIFI_EN, 0);
-
-	gpio_direction_output(HUB_EN, 0);
-	gpio_direction_output(HUB_nRESET, 1);
-	gpio_direction_output(SD_EN, 0);
-	gpio_direction_output(AUDIO_EN, 1);
-	gpio_direction_output(DSI_EN, 0);
-	gpio_direction_output(SMC_EN, 0);
-	gpio_direction_output(CAMERA_EN, 0);
-	gpio_direction_output(FLASH_EN, 0);
-	gpio_direction_output(DSI_BIAS_EN, 0);
-	gpio_direction_output(GPS_EN, 0);
-	gpio_direction_output(BL_EN, 0);
-
-}
 
 
 void board_init_f(ulong dummy)
@@ -527,6 +398,7 @@ void board_init_f(ulong dummy)
 
 	printf( "Initializing pinmux\n" );
 	init_pinmux();
+	gpio_direction_output(LED_G, 1);
 
 	/* Enable and configure i2c buses not used below */
 	setup_i2c(1, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info2);
@@ -535,7 +407,7 @@ void board_init_f(ulong dummy)
 
 	power_init_board();
 
-	init_charger_bq25896();
+	disable_charger_bq25896();
 
 	/* initialize this for M4 even if u-boot doesn't have SF_CMD */
 	printf( "Initializing ECSPI bus\n" );
