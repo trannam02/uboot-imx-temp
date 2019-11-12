@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2016 Freescale Semiconductor, Inc.
  * Copyright 2017 NXP
- * Copyright (C) 2018 EmCraft Systems
+ * Copyright (C) 2019 Purism SPC
  *
  * SPDX-License-Identifier:	GPL-2.0+
  */
@@ -134,25 +134,7 @@
 				MX8MQ_IOMUXC_SPDIF_EXT_CLK_PWM1_OUT     0x83 /* MOTO */
 			>;
 		};
-#if 0
-		pinctrl_pwm2: pwm2grp {
-			fsl,pins = <
-				MX8MQ_IOMUXC_GPIO1_IO13_PWM2_OUT	0x16 /* LED_B */
-			>;
-		};
 
-		pinctrl_pwm3: pwm3grp {
-		       fsl,pins = <
-			       MX8MQ_IOMUXC_SPDIF_TX_PWM3_OUT		0x16 /* LED_R */
-		       >;
-		};
-
-		pinctrl_pwm4: pwm4grp {
-		       fsl,pins = <
-			       MX8MQ_IOMUXC_SAI3_MCLK_PWM4_OUT		0x16 /* LED_G */
-		       >;
-		};
-#endif
 		pinctrl_uart1: uart1grp {
 			fsl,pins = <
 				MX8MQ_IOMUXC_UART1_RXD_UART1_DCE_RX		0x79
@@ -324,26 +306,6 @@
  	};
 };
 
-/*
-&pwm2 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_pwm2>;
-	status = "okay";
-};
-
-&pwm3 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_pwm3>;
-	status = "okay";
-};
-
-&pwm4 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_pwm4>;
-	status = "okay";
-};
-*/
-
 &uart1 { /* console */
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_uart1>;
@@ -410,8 +372,9 @@
 	pinctrl-1 = <&pinctrl_usdhc2_100mhz>, <&pinctrl_usdhc2_gpio>;
 	pinctrl-2 = <&pinctrl_usdhc2_200mhz>, <&pinctrl_usdhc2_gpio>;
 	bus-width = <4>;
-	cd-gpios = <&gpio2 12 GPIO_ACTIVE_LOW>;
-	//vmmc-supply = <&reg_usdhc2_vmmc>;
+	broken-cd;
+	//cd-gpios = <&gpio2 12 GPIO_ACTIVE_LOW>;
+	vmmc-supply = <&reg_usdhc2_vmmc>;
 	status = "okay";
 };
 
