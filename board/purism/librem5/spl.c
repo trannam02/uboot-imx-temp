@@ -198,17 +198,33 @@ int board_mmc_init(bd_t *bis)
 void disable_charger_bq25896(void)
 {
 	u8 val;
-	int iinlim;
+	int iinlim, i;
 	int timeout = 2000; // ms
 
 	/* Set the i2c bus */
 	i2c_set_bus_num(3);
 
-	/* disable charger - will get re-enabled in u-boot */
+	/* disable charger and enable BAT_LOADEN */
 	val = i2c_reg_read(0x6a, 0x03);
 	printf("REG03 0x%x\n", val);
-	val = val & ~0x10;
+	val = (val | 0x80) & ~0x10;
 	i2c_reg_write(0x6a, 0x03, val);
+
+	mdelay( 10 );
+
+	/* force ADC conversions */
+	val = i2c_reg_read(0x6a, 0x02);
+	printf("REG02 0x%x\n", val);
+	val = (val & ~0xc0) | 0x40;
+	i2c_reg_write(0x6a, 0x02, val);
+
+	mdelay( 10 );
+
+	/* force ICO */
+	val = i2c_reg_read(0x6a, 0x09);
+	printf("REG09 0x%x\n", val);
+	val = val | 0x80;
+	i2c_reg_write(0x6a, 0x09, val);
 
 	/* enable automatic ADC conversions */
 	val = i2c_reg_read(0x6a, 0x02);

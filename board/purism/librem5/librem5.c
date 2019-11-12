@@ -29,7 +29,7 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-//#define ENABLE_TPS_RESET
+#define ENABLE_TPS_RESET
 
 #define UART_PAD_CTRL	(PAD_CTL_DSE6 | PAD_CTL_FSEL1)
 
@@ -297,27 +297,28 @@ int read_vbat(void)
 {
 	u8 reg02, reg03, reg0e;
 
-	printf("%s: disable the charger\n", __func__);
-
-	/* disable the charger */
+	/* disable the charger and enable BAT_LOADEN to discharge the decoupling
+	 * CAP
+	 * https://e2e.ti.com/support/power-management/f/196/t/567401
+	 */
 	reg03 = bq_read_reg( 0x03 );
-	bq_write_reg( 0x03, reg03 & ~0x10 );
+	bq_write_reg( 0x03, (reg03 | 0x80) & ~0x10 );
 
-	printf("%s: force a conversion\n", __func__);
+	mdelay( 10 );
 
 	/* force a conversion */
 	reg02 = bq_read_reg( 0x02 );
-	bq_write_reg( 0x03, reg02 & 0x80 );
+	bq_write_reg( 0x02, reg02 | ~0x40 );
+	bq_write_reg( 0x02, reg02 & 0x80 );
 
-	udelay( 100 );
+	mdelay( 10 );
 
 	reg0e = bq_read_reg( 0x0e );
-
-	printf("%s: restart charger\n", __func__);
 
 	/* return the charger to it's original state */
 	reg03 = bq_read_reg( 0x03 );
 	bq_write_reg( 0x03, reg03 );
+	bq_write_reg( 0x02, reg02 );
 
 	return (reg0e & 0x7f) * 20 + 2304;
 }
@@ -381,9 +382,6 @@ int init_tps65982(void)
 		if( vbat > 3000 && vbat < 4150)
 		{
 			printf("tps65982 attempting reset - %d mV\n", vbat);
-#ifdef CONFIG_DM_GPIO
-			gpio_request( TPS_RESET, "TPS reset" );
-#endif
 			ecspi_hiz();
 
 			gpio_direction_output(TPS_RESET, 0);
@@ -422,7 +420,7 @@ int init_tps65982(void)
 int init_charger_bq25896(void)
 {
 	u8 val;
-	int iinlim, vbat, ret;
+	int iinlim, vbat, ret, i;
 	struct udevice *udev, *bus;
 
 	/* Set the i2c bus */
@@ -552,8 +550,8 @@ int board_init(void)
 	init_usb_clk();
 #endif
 
-	init_charger_bq25896();
 	init_tps65982();
+	init_charger_bq25896();
 
 	return 0;
 }
@@ -562,8 +560,14 @@ int board_init(void)
 
 int fastboot_key_pressed(void)
 {
+	int val;
+
 	gpio_direction_input(VOL_DOWN);
-	return !gpio_get_value(VOL_DOWN);
+
+	val = gpio_get_value(VOL_DOWN);
+	printf("%s : %d\n", __func__, val);
+
+	return !val;
 }
 
 int board_late_init(void)
