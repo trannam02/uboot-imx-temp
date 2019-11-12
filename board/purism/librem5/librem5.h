@@ -37,6 +37,8 @@
 
 #ifndef CONFIG_LIBREM5_ASPEN
 #define TPS_RESET IMX_GPIO_NR(3, 24)
+#else
+#define TPS_RESET NFC_EN
 #endif
 
 static iomux_v3_cfg_t const configure_pads[] = {
@@ -61,11 +63,6 @@ static iomux_v3_cfg_t const configure_pads[] = {
 	IMX8MQ_PAD_NAND_WP_B__GPIO3_IO18 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_RXFS__GPIO4_IO28 | MUX_PAD_CTRL(PAD_CTL_DSE6),
 	IMX8MQ_PAD_SAI3_MCLK__GPIO5_IO2 | MUX_PAD_CTRL(PAD_CTL_DSE6),
-	/* configure SPI for input in case we need to reset the tps65982 */
-	IMX8MQ_PAD_ECSPI1_SCLK__GPIO5_IO6,
-	IMX8MQ_PAD_ECSPI1_MOSI__GPIO5_IO7,
-	IMX8MQ_PAD_ECSPI1_MISO__GPIO5_IO8,
-	IMX8MQ_PAD_ECSPI1_SS0__GPIO5_IO9,
 #ifndef CONFIG_LIBREM5_ASPEN
 	IMX8MQ_PAD_SAI5_RXD3__GPIO3_IO24,
 #endif
@@ -120,12 +117,6 @@ static inline void init_pinmux(void)
 	gpio_direction_output(NFC_EN, 0);
 	gpio_direction_output(CHG_EN, 0);
 	gpio_direction_output(CHG_OTG_OUT_EN, 0);
-
-	/* set SPI bus as input in case we reset the tps65982 */
-	gpio_direction_input(SPI1_SCLK);
-	gpio_direction_input(SPI1_MISO);
-	gpio_direction_input(SPI1_MOSI);
-	gpio_direction_input(SPI1_SS0);
 
 	gpio_direction_input(TYPEC_MUX_EN);
 
