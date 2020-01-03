@@ -79,6 +79,32 @@
 
 #endif /* CONFIG_SPL_BUILD*/
 
+#define CONSOLE_ON_UART1
+#define CONFIG_MXC_UART
+#define CONFIG_BAUDRATE			115200
+
+#ifdef CONSOLE_ON_UART1
+#define CONFIG_MXC_UART_BASE		UART1_BASE_ADDR
+#define CONSOLE_UART_CLK		0
+#define CONSOLE		"ttymxc0"
+#elif defined(CONSOLE_ON_UART2)
+#define CONFIG_MXC_UART_BASE		UART2_BASE_ADDR
+#define CONSOLE_UART_CLK		1
+#define CONSOLE		"ttymxc1"
+#elif defined(CONSOLE_ON_UART3)
+#define CONFIG_MXC_UART_BASE		UART3_BASE_ADDR
+#define CONSOLE_UART_CLK		2
+#define CONSOLE		"ttymxc2"
+#elif defined(CONSOLE_ON_UART4)
+#define CONFIG_MXC_UART_BASE		UART4_BASE_ADDR
+#define CONSOLE_UART_CLK		3
+#define CONSOLE		"ttymxc3"
+#else
+#define CONFIG_MXC_UART_BASE		UART1_BASE_ADDR
+#define CONSOLE_UART_CLK		0
+#define CONSOLE		"ttymxc0"
+#endif
+
 #define CONFIG_REMAKE_ELF
 
 #define CONFIG_BOARD_EARLY_INIT_F
@@ -126,7 +152,7 @@
 	"kernel_addr_r=0x80800000\0" \
 	"fdt_addr_r=0x83000000\0" \
 	"ramdisk_addr_r=0x83800000\0" \
-	"console=ttymxc0,115200\0" \
+	"console=" CONSOLE ",115200\0" \
 	"bootargs=${console}\0" \
 	"stdin=nc,serial\0" \
 	"stdout=nc,serial\0" \
@@ -167,10 +193,6 @@
 			PHYS_SDRAM_SIZE - 32*1024*1024)
 #define CONFIG_SYS_ALT_MEMTEST
 
-#define CONFIG_BAUDRATE			115200
-
-#define CONFIG_MXC_UART
-#define CONFIG_MXC_UART_BASE		UART1_BASE_ADDR
 
 /* Monitor Command Prompt */
 #undef CONFIG_SYS_PROMPT
