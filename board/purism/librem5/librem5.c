@@ -20,6 +20,7 @@
 #include <asm/arch/clock.h>
 #include <asm/mach-imx/video.h>
 #include <asm/arch/video_common.h>
+#include <fuse.h>
 #include <spl.h>
 #include <power/pmic.h>
 #include "../common/tcpc.h"
@@ -566,11 +567,22 @@ int fastboot_key_pressed(void)
 
 int board_late_init(void)
 {
-	printf("%s: starting\n", __func__ );
-
 #ifdef CONFIG_ENV_VARS_UBOOT_RUNTIME_CONFIG
+	u32 vid, rev;
+	char rev_str[3];
+
 	env_set("board_name", "librem5");
-	env_set("board_rev", "1.0");
+	if (fuse_read(8, 2, &vid) || fuse_read(14, 0, &rev))
+		env_set("board_rev", BOARD_REV_ERROR);
+	else if (vid == 0) {
+		env_set("board_rev", BOARD_REV_UNKNOWN);
+	} else if (vid == (PURISM_PID<<16 | PURISM_VID)) {
+		sprintf(rev_str, "%u", rev);
+		env_set("board_rev", rev_str);
+	}
+
+	printf("Board name: %s\n", env_get("board_name"));
+	printf("Board rev:  %s\n", env_get("board_rev"));
 #endif
 
 #ifdef CONFIG_ENV_IS_IN_MMC
