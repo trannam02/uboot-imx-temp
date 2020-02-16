@@ -6,7 +6,6 @@
 #ifndef __LIBREM5_H__
 #define __LIBREM5_H__
 
-/* configured */
 #define CAMERA_EN IMX_GPIO_NR(1, 0)
 #define SD_EN IMX_GPIO_NR(1, 3)
 #define AUDIO_EN IMX_GPIO_NR(1, 4)
@@ -34,6 +33,15 @@
 #define SPI1_MOSI IMX_GPIO_NR(5, 7)
 #define SPI1_MISO IMX_GPIO_NR(5, 8)
 #define SPI1_SS0 IMX_GPIO_NR(5, 9)
+
+#define UART1_TX IMX_GPIO_NR(5, 23)
+#define UART1_RX IMX_GPIO_NR(5, 22)
+#define UART2_TX IMX_GPIO_NR(5, 25)
+#define UART2_RX IMX_GPIO_NR(5, 24)
+#define UART3_TX IMX_GPIO_NR(5, 27)
+#define UART3_RX IMX_GPIO_NR(5, 26)
+#define UART4_TX IMX_GPIO_NR(5, 11)
+#define UART4_RX IMX_GPIO_NR(5, 10)
 
 #define TPS_RESET IMX_GPIO_NR(3, 24)
 
@@ -88,7 +96,6 @@ static inline void init_pinmux(void)
 
 	gpio_request(WWAN_EN, "WWAN_EN");
 	gpio_request(WWAN_nRESET, "WWAN_nRESET");
-	gpio_request(WIFI_EN, "WIFI_EN");
 
 	gpio_request(HUB_EN, "HUB_EN");
 	gpio_request(HUB_nRESET, "HUB_nRESET");
@@ -101,7 +108,11 @@ static inline void init_pinmux(void)
 	gpio_request(DSI_BIAS_EN, "DSI_BIAS_EN");
 	gpio_request(GPS_EN, "GPS_EN");
 	gpio_request(BL_EN, "BL_EN");
-#endif
+#ifndef CONSOLE_ON_UART4
+	gpio_request(WIFI_EN, "WIFI_EN");
+	gpio_direction_output(WIFI_EN, 0);
+#endif /* CONSOLE_ON_UART4 */
+#endif /* CONFIG_DM_GPIO */
 	gpio_direction_input(VOL_UP);
 	gpio_direction_input(VOL_DOWN);
 
@@ -116,7 +127,6 @@ static inline void init_pinmux(void)
 
 	gpio_direction_output(WWAN_EN, 0);
 	gpio_direction_output(WWAN_nRESET, 1);
-	gpio_direction_output(WIFI_EN, 0);
 
 	gpio_direction_output(HUB_EN, 0);
 	gpio_direction_output(HUB_nRESET, 1);
