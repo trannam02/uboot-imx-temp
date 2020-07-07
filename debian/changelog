@@ -1,3 +1,9 @@
+u-boot (2019.04~rc1+librem5.1) amber-phone; urgency=medium
+
+  * Fast forward to 2018
+
+ -- Guido Günther <agx@sigxcpu.org>  Tue, 07 Jul 2020 12:41:19 +0200
+
 u-boot (2020.07~rc4+dfsg-1) experimental; urgency=medium
 
   * New upstream release candidate.
