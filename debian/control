@@ -13,54 +13,16 @@ Build-Depends:
  flex,
  libfdt-dev:native [arm64],
  libc6:arm64 [arm64] <cross !pkg.uboot.notools>,
- libc6:armhf [armhf] <cross !pkg.uboot.notools>,
- libc6:armel [armel] <cross !pkg.uboot.notools>,
- libc6:riscv64 [riscv64] <cross !pkg.uboot.notools>,
  libpython3-dev:native [linux-any],
  python3:any [linux-any],
  python3-distutils [linux-any],
  swig [linux-any],
  lzop [armhf] <!cross> | lzop:native [armhf] <cross>,
-Build-Depends-Indep:
-# For u-boot-qemu targets
- gcc-i686-linux-gnu [!i386],
- gcc-arm-linux-gnueabihf [!armhf],
- gcc-aarch64-linux-gnu [!arm64],
- gcc-riscv64-linux-gnu [!riscv64],
- gcc-x86-64-linux-gnu [!amd64],
 Rules-Requires-Root: no
 Standards-Version: 4.5.0
 Homepage: http://www.denx.de/wiki/U-Boot/
 Vcs-Browser: https://salsa.debian.org/debian/u-boot
 Vcs-Git: https://salsa.debian.org/debian/u-boot.git
-
-Package: u-boot
-Architecture: armel armhf avr32 mips sh4
-Multi-Arch: same
-Depends: ${misc:Depends},
- u-boot-imx [armhf], u-boot-omap [armhf], u-boot-sunxi [armhf], u-boot-exynos [armhf], u-boot-qemu [mips]
-Description: A boot loader for embedded systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- ${uboot:platforms}
-
-Package: u-boot-amlogic
-Architecture: arm64
-Multi-Arch: same
-Depends: ${misc:Depends}
-Recommends: arm-trusted-firmware [arm64]
-Description: A boot loader for amlogic systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various amlogic platforms.
- ${uboot:platforms}
 
 Package: u-boot-imx
 Architecture: armhf
@@ -78,159 +40,21 @@ Description: A boot loader for imx systems
  This package includes boot loaders for various imx platforms.
  ${uboot:platforms}
 
-Package: u-boot-qemu
-Architecture: all
-Depends: ${misc:Depends}
-Breaks: u-boot (<< 2019.01+dfsg-2)
-Replaces: u-boot (<< 2019.01+dfsg-2)
-Description: A boot loader for qemu
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for qemu/kvm.
- ${uboot:platforms}
-
-Package: u-boot-qcom
+Package: u-boot-librem5
 Architecture: arm64
 Multi-Arch: same
 Depends: ${misc:Depends}
-Description: A boot loader for qcom systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various qcom platforms.
- ${uboot:platforms}
-
-Package: u-boot-tegra
-Architecture: armhf arm64
-Multi-Arch: same
-Depends: ${misc:Depends}
 Breaks: u-boot (<< 2014.10~rc2+dfsg1-2~)
 Replaces: u-boot (<< 2014.10~rc2+dfsg1-2~)
-Description: A boot loader for NVIDIA Tegra systems
+Description: A boot loader for the Librem 5
  Das U-Boot is a cross-platform bootloader for embedded systems,
  used as the default boot loader by several board vendors.  It is
  intended to be easy to port and to debug, and runs on many
  supported architectures, including PPC, ARM, MIPS, x86, m68k,
  NIOS, and Microblaze.
  .
- This package includes boot loaders for various NVIDIA Tegra platforms.
- ${uboot:platforms}
-
-Package: u-boot-omap
-Architecture: armhf
-Multi-Arch: same
-Depends: ${misc:Depends}
-Breaks: u-boot (<< 2014.10~rc2+dfsg1-2~)
-Replaces: u-boot (<< 2014.10~rc2+dfsg1-2~)
-Description: A boot loader for omap systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various omap and related
- platforms.
- ${uboot:platforms}
-
-Package: u-boot-sunxi
-Architecture: armhf arm64
-Multi-Arch: same
-Built-Using: ${uboot:Built-Using}
-Depends: ${misc:Depends}
-Recommends: arm-trusted-firmware [arm64], u-boot-tools [arm64]
-Breaks: u-boot (<< 2014.10~rc2+dfsg1-2~)
-Replaces: u-boot (<< 2014.10~rc2+dfsg1-2~)
-Description: A boot loader for sunxi systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various Allwinner/sunxi
- platforms.
- ${uboot:platforms}
-
-Package: u-boot-exynos
-Architecture: armhf
-Multi-Arch: same
-Depends: ${misc:Depends}
-Description: A boot loader for exynos systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various Exynos platforms.
- ${uboot:platforms}
-
-Package: u-boot-mvebu
-Architecture: arm64
-Multi-Arch: same
-Depends: ${misc:Depends}
-Description: A boot loader for marvell systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various Marvell platforms.
- ${uboot:platforms}
-
-Package: u-boot-rockchip
-Architecture: armhf arm64
-Multi-Arch: same
-Built-Using: ${uboot:Built-Using}
-Depends: ${misc:Depends}
-Recommends: python3, arm-trusted-firmware [arm64], u-boot-tools [arm64]
-Description: A boot loader for rockchip systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various Rockchip platforms.
- ${uboot:platforms}
-
-Package: u-boot-rpi
-Architecture: armel armhf arm64
-Multi-Arch: same
-Depends: ${misc:Depends}
-Description: A boot loader for Raspberry PI systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various Raspberry PI
- platforms.
- ${uboot:platforms}
-
-Package: u-boot-sifive
-Architecture: riscv64
-Multi-Arch: same
-Depends: ${misc:Depends}
-Description: A boot loader for SiFive systems
- Das U-Boot is a cross-platform bootloader for embedded systems,
- used as the default boot loader by several board vendors.  It is
- intended to be easy to port and to debug, and runs on many
- supported architectures, including PPC, ARM, MIPS, x86, m68k,
- NIOS, and Microblaze.
- .
- This package includes boot loaders for various SiFive
- platforms.
+ This package includes boot loaders for the Librem 5 and the
+ Librem 5 Devkit.
  ${uboot:platforms}
 
 Package: u-boot-tools
