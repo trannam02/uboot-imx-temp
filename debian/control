@@ -1,5 +1,5 @@
-Source: u-boot
-Section: admin
+Source: u-boot-imx
+Section: non-free/admin
 Priority: optional
 Maintainer: Vagrant Cascadian <vagrant@debian.org>
 Uploaders: Loïc Minier <lool@debian.org>, Clint Adams <clint@debian.org>
