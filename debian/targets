@@ -248,6 +248,10 @@ arm64	sunxi		teres_i		/usr/lib/arm-trusted-firmware/sun50i_a64/bl31.bin u-boot.b
 # Vagrant Cascadian <vagrant@debian.org>
 arm64	tegra		p2371-2180	u-boot.bin
 
+# Guido Günther <agx@sigxcpu.org>
+arm64	imx		librem5		/usr/lib/arm-trusted-firmware/imx8mq/bl31.bin u-boot.imx
+arm64	imx		librem5_devkit	/usr/lib/arm-trusted-firmware/imx8mq/bl31.bin u-boot.imx
+
 avr32	-		hammerhead	u-boot.img
 
 # Hector Oron <zumbi@debian.org>
