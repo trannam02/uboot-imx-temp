@@ -165,3 +165,6 @@ override_dh_clean:
 override_dh_gencontrol:
 	debian/bin/update-substvars
 	dh_gencontrol
+
+# Fails on buster when crossbuilding:
+override_dh_dwz:
