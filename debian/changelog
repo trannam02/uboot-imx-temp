@@ -1,0 +1,7 @@
+u-boot-imx (2019.04~rc1-0.1+librem5.1) amber-phone; urgency=medium
+
+  * Packaging based on Debian's uboot package as
+    of 2020.07~rc4+dfsg-1 by Vagrant Cascadian.
+
+ -- Guido Günther <agx@sigxcpu.org>  Tue, 07 Jul 2020 12:41:19 +0200
+

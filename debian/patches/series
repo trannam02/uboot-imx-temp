@@ -1,0 +1,9 @@
+add-debian-revision-to-u-boot-version
+no-force-CROSS_COMPILE-powerpc.diff
+tools-generic-builds.patch
+Makefile-add-kwb-target-to-all.patch
+
+mx53loco
+
+test-imagetools-test-fixes
+

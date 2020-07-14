@@ -1,0 +1,3 @@
+#!/bin/sh
+debian/bin/u-boot-install-targets imx
+echo debian/bin/u-boot-install-librem5 /usr/bin/
