@@ -7,7 +7,7 @@ if [ -z "$TARGET" ] && [ -f "${dtmodel}" ]; then
 		"Purism Librem 5 devkit")
 			TARGET="/usr/lib/u-boot/librem5_devkit"
 			;;
-		"Purism Librem 5")
+		"Purism Librem 5"|"Purism Librem 5r"?)
 			TARGET="/usr/lib/u-boot/librem5"
 			;;
 		*)
