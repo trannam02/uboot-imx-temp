@@ -12,6 +12,10 @@ config IMX8MQ
 	bool
 	select IMX8M
 
+config IMX8MQ_DP
+	depends on IM8MQ
+	bool "Use iMX8MQ Display Port firmware"
+
 config IMX8MM
 	bool
 	select IMX8M
@@ -61,6 +65,7 @@ config TARGET_LIBREM5
 	bool "Purism Librem5 Phone"
 	select IMX8MQ
 	select IMX8M_LPDDR4
+	select IMX8MQ_DP
 
 config TARGET_LIBREM5_DEVKIT
 	bool "Purism Librem5 devkit board"
