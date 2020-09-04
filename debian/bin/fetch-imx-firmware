@@ -3,7 +3,7 @@
 set -e
 
 URL_BASE=https://www.nxp.com/lgfiles/NMG/MAD/YOCTO/
-FIRMWARE=firmware-imx-8.7.bin
+FIRMWARE=firmware-imx-8.8.bin
 
 function cleanup()
 {
