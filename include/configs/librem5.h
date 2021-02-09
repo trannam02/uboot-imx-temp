@@ -11,6 +11,7 @@
 
 /* #define DEBUG */
 
+#include <version.h>
 #include <linux/sizes.h>
 #include <asm/arch/imx-regs.h>
 
@@ -151,7 +152,7 @@
 	"fdt_addr_r=0x83000000\0" \
 	"ramdisk_addr_r=0x83800000\0" \
 	"console=" CONSOLE ",115200\0" \
-	"bootargs=${console}\0" \
+	"bootargs=u_boot_version=" PLAIN_VERSION "\0" \
 	"stdin=nc,serial\0" \
 	"stdout=nc,serial\0" \
 	"stderr=nc,serial\0" \
