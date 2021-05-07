@@ -138,6 +138,8 @@ static inline void init_pinmux(void)
 	gpio_direction_output(WWAN_EN, 0);
 	gpio_direction_output(WWAN_nRESET, 1);
 
+	gpio_direction_output(WIFI_EN, 1);
+
 	gpio_direction_output(HUB_EN, 0);
 	gpio_direction_output(HUB_nRESET, 1);
 	gpio_direction_output(SD_EN, 0);
