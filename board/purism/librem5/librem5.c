@@ -302,7 +302,9 @@ int read_vbat(void)
 	reg02 = bq_read_reg( 0x02 );
 	bq_write_reg( 0x02, (reg02 | 0x80) & ~0x40 );
 
-	mdelay( 10 );
+	while ( bq_read_reg( 0x02 ) & 0x80 ) {
+		mdelay( 10 );
+	}
 
 	reg0e = bq_read_reg( 0x0e );
 
