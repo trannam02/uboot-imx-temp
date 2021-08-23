@@ -485,8 +485,7 @@ int init_charger_bq25896(void)
 	printf("EN_ILIM 0x%x\n", (val>>6) & 1);
 
 	/* check VBAT */
-	val = dm_i2c_reg_read(udev, 0x0e);
-	vbat = (val & 0x7f) * 20 + 2304;
+	vbat = read_vbat();
 	printf("VBAT mV %d\n", vbat);
 
 	if ((vbat < 2800) && (iinlim <= 500)) {
