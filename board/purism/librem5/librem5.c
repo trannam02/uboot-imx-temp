@@ -308,7 +308,6 @@ int read_vbat(void)
 	reg0e = bq_read_reg( 0x0e );
 
 	/* return the charger to it's original state */
-	reg03 = bq_read_reg( 0x03 );
 	bq_write_reg( 0x03, reg03 );
 	bq_write_reg( 0x02, reg02 );
 
