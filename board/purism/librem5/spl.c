@@ -230,7 +230,9 @@ void disable_charger_bq25896(void)
 	val = (val | 0x80) & ~0x40;
 	i2c_reg_write(0x6a, 0x02, val);
 
-	mdelay( 10 );
+	while (i2c_reg_read(0x6a, 0x02) & 0x80) {
+		mdelay( 10 );
+	}
 
 	/* force ICO */
 	val = i2c_reg_read(0x6a, 0x09);
