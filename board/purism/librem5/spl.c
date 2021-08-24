@@ -271,6 +271,11 @@ void disable_charger_bq25896(void)
 	val = val | 0xE;
 	i2c_reg_write(0x6a, 0x3, val);
 
+	/* disable BAT_LOADEN */
+	val = i2c_reg_read(0x6a, 0x03);
+	printf("REG03 0x%x\n", val);
+	val = val & ~0x80;
+	i2c_reg_write(0x6a, 0x03, val);
 }
 
 #define LDO_VOLT_EN                     (1 << 6)
