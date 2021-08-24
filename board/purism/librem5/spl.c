@@ -216,6 +216,18 @@ void disable_charger_bq25896(void)
 	/* Set the i2c bus */
 	i2c_set_bus_num(3);
 
+	/* enable and trigger DPDM; enable ICO; disable HVDCP and MaxCharge */
+	val = i2c_reg_read(0x6a, 0x02);
+	printf("REG02 0x%x\n", val);
+	val = (val | 0x13) & ~0x0c;
+	i2c_reg_write(0x6a, 0x02, val);
+
+	/* trigger ICO */
+	val = i2c_reg_read(0x6a, 0x09);
+	printf("REG09 0x%x\n", val);
+	val = val | 0x80;
+	i2c_reg_write(0x6a, 0x09, val);
+
 	/* disable charger and enable BAT_LOADEN */
 	val = i2c_reg_read(0x6a, 0x03);
 	printf("REG03 0x%x\n", val);
@@ -233,12 +245,6 @@ void disable_charger_bq25896(void)
 	while (i2c_reg_read(0x6a, 0x02) & 0x80) {
 		mdelay( 10 );
 	}
-
-	/* force ICO */
-	val = i2c_reg_read(0x6a, 0x09);
-	printf("REG09 0x%x\n", val);
-	val = val | 0x80;
-	i2c_reg_write(0x6a, 0x09, val);
 
 	/* enable STAT pin */
 	val = i2c_reg_read(0x6a, 0x07);
