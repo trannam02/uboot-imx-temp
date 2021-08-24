@@ -227,7 +227,7 @@ void disable_charger_bq25896(void)
 	/* force ADC conversions */
 	val = i2c_reg_read(0x6a, 0x02);
 	printf("REG02 0x%x\n", val);
-	val = (val & ~0xc0) | 0x40;
+	val = (val | 0x80) & ~0x40;
 	i2c_reg_write(0x6a, 0x02, val);
 
 	mdelay( 10 );
