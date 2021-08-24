@@ -240,7 +240,7 @@ void disable_charger_bq25896(void)
 	val = val | 0x80;
 	i2c_reg_write(0x6a, 0x09, val);
 
-	/* disable STAT pin */
+	/* enable STAT pin */
 	val = i2c_reg_read(0x6a, 0x07);
 	printf("REG07 0x%x\n", val);
 	val = val & ~0x40;
