@@ -255,9 +255,6 @@ void disable_charger_bq25896(void)
 	val = i2c_reg_read(0x6a, 0x0e);
 	printf("VBAT mV %d\n", (val & 0x7f) * 20 + 2304);
 
-	/* limit the charge current to 128mA */
-	i2c_reg_write(0x6a, 0x04, 0x2);
-
 	/* limit the VINDPM to 3.9V  */
 	i2c_reg_write(0x6a, 0x0d, 0x8d);
 
