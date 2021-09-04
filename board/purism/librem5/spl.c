@@ -436,6 +436,9 @@ void board_init_f(ulong dummy)
 	printf( "Initializing pinmux\n" );
 	init_pinmux();
 	gpio_direction_output(LED_G, 1);
+	gpio_direction_output(MOTO, 1);
+	mdelay(50);
+	gpio_direction_output(MOTO, 0);
 
 	/* Enable and configure i2c buses not used below */
 	setup_i2c(1, CONFIG_SYS_I2C_SPEED, 0x7f, &i2c_pad_info2);

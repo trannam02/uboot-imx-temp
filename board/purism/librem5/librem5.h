@@ -29,6 +29,7 @@
 #define LED_G IMX_GPIO_NR(5, 2)
 #define LED_R IMX_GPIO_NR(5, 3)
 #define LED_B IMX_GPIO_NR(1, 13)
+#define MOTO IMX_GPIO_NR(5, 5)
 #define SPI1_SCLK IMX_GPIO_NR(5, 6)
 #define SPI1_MOSI IMX_GPIO_NR(5, 7)
 #define SPI1_MISO IMX_GPIO_NR(5, 8)
