@@ -288,6 +288,7 @@ int bq_write_reg( int reg_index, u8 val )
 int read_vbat(void)
 {
 	u8 reg02, reg03, reg0e;
+	int timeout = 1000; // ms
 
 	/* disable the charger and enable BAT_LOADEN to discharge the decoupling
 	 * CAP
@@ -302,9 +303,10 @@ int read_vbat(void)
 	reg02 = bq_read_reg( 0x02 );
 	bq_write_reg( 0x02, (reg02 | 0x80) & ~0x40 );
 
-	while ( bq_read_reg( 0x02 ) & 0x80 ) {
+	do {
 		mdelay( 10 );
-	}
+		timeout -= 10;
+	} while ( (bq_read_reg( 0x02 ) & 0x80) && (timeout > 0) );
 
 	reg0e = bq_read_reg( 0x0e );
 

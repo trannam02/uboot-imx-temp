@@ -211,7 +211,7 @@ void disable_charger_bq25896(void)
 {
 	u8 val;
 	int iinlim, i;
-	int timeout = 2000; // ms
+	int timeout = 1000; // ms
 
 	/* Set the i2c bus */
 	i2c_set_bus_num(3);
@@ -242,9 +242,10 @@ void disable_charger_bq25896(void)
 	val = (val | 0x80) & ~0x40;
 	i2c_reg_write(0x6a, 0x02, val);
 
-	while (i2c_reg_read(0x6a, 0x02) & 0x80) {
+	do {
 		mdelay( 10 );
-	}
+		timeout -= 10;
+	} while ((i2c_reg_read(0x6a, 0x02) & 0x80) && (timeout > 0));
 
 	/* enable STAT pin */
 	val = i2c_reg_read(0x6a, 0x07);
